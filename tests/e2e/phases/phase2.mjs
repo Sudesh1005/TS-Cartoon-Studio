@@ -68,7 +68,7 @@ checks.hierarchyHasBoxAfterUndo = (await text()).includes("■ Box");
 const input = await page.$('input[type="file"]');
 await input.uploadFile(dir + "/notes.txt");
 await sleep(400);
-checks.rejectsTxt = (await text()).includes("only .glb or .gltf");
+checks.rejectsTxt = (await text()).includes("only .glb, .gltf or .vrm");
 await input.uploadFile(dir + "/not-a-model.glb");
 await sleep(600);
 checks.rejectsGarbage = (await text()).includes("not a valid GLB");

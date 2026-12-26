@@ -96,6 +96,19 @@ export function autoMapMorphs(names: readonly string[]): MorphMap {
     return out;
   }
 
+  // VRoid / VRM avatars: Fcl_MTH_A, _I, _U, _E, _O, _Close
+  const vr = (s: string) => names.find((n) => new RegExp('fcl_mth_' + s + '$', 'i').test(n));
+  if (vr('A') && vr('O')) {
+    put('A', [[vr('A'), 1]]);
+    put('E', [[vr('E'), 1]]);
+    put('I', [[vr('I'), 1]]);
+    put('O', [[vr('O'), 1]]);
+    put('U', [[vr('U'), 1]]);
+    put('MBP', [[vr('Close'), 1]]);
+    put('FV', [[vr('I'), 0.4]]);
+    return out;
+  }
+
   // ARKit blendshapes
   const jaw = find("jawOpen");
   if (jaw) {

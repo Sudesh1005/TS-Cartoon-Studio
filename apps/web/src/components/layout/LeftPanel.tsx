@@ -148,7 +148,7 @@ export default function LeftPanel() {
           </button>
         }
       >
-        <input ref={fileInput} type="file" accept=".glb,.gltf" multiple hidden onChange={onPick} />
+        <input ref={fileInput} type="file" accept=".glb,.gltf,.vrm" multiple hidden onChange={onPick} />
 
         {importing && (
           <div className="px-2 py-2" role="status">

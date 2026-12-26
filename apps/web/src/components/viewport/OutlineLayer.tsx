@@ -7,12 +7,13 @@ import { useActiveScene, useObjects } from "../../store/project";
 
 /**
  * Cartoon ink line: every solid mesh of every scene object gets a slightly inflated copy that is drawn
- * inside-out in the line color ("inverted hull"). It is real geometry, so it appears in the editor, in the
+ * inside-out in the line color ("inverted hull"), pushed outward in screen space by a constant number of pixels. It is real geometry, so it appears in the editor, in the
  * export and in the headless render alike, and it follows skeletons and morph targets.
  */
 const INK = "ink-outline";
-/** Line width in metres for thickness 1. */
-const BASE_WIDTH = 0.02;
+/** Line width for thickness 1, in clip space: 0.006 of the half frame height is about 2 px at 720p and 3 px at 1080p,
+ * so the line looks the same at any camera distance and any output size. */
+const BASE_WIDTH = 0.006;
 
 // Hard edges (a box) split vertices, which would tear the hull apart at the corners. The hull therefore
 // gets its own geometry with merged vertices and smooth normals.
@@ -49,7 +50,17 @@ function inkMaterial(color: string, width: number): THREE.MeshLambertMaterial {
     shader.uniforms.uInkWidth = m.userData.uWidth;
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", "uniform float uInkWidth;\nvoid main() {")
-      .replace("#include <skinning_vertex>", "#include <skinning_vertex>\n  transformed += normalize(objectNormal) * uInkWidth;");
+      .replace(
+        "#include <project_vertex>",
+        [
+          "#include <project_vertex>",
+          "  vec3 inkN = normalize(normalMatrix * objectNormal);",
+          "  float inkL = length(inkN.xy);",
+          "  vec2 inkD = inkL > 1e-4 ? inkN.xy / inkL : vec2(0.0);",
+          "  float inkAspect = projectionMatrix[1][1] / projectionMatrix[0][0];",
+          "  gl_Position.xy += vec2(inkD.x / inkAspect, inkD.y) * uInkWidth * gl_Position.w;",
+        ].join("\n"),
+      );
   };
   m.customProgramCacheKey = () => INK;
   return m;
@@ -57,11 +68,11 @@ function inkMaterial(color: string, width: number): THREE.MeshLambertMaterial {
 
 const isSolid = (m: THREE.Mesh) => {
   const mats = Array.isArray(m.material) ? m.material : [m.material];
-  return mats.every((x) => x && !x.transparent && x.side !== THREE.DoubleSide && !(x as THREE.MeshBasicMaterial).wireframe);
+  if (m.geometry.type === "PlaneGeometry") return false; // flat cards would get a ring on both sides
+  return mats.every((x) => x && !x.transparent && !(x as THREE.MeshBasicMaterial).wireframe);
 };
 
 function sync(root: THREE.Object3D, enabled: boolean, color: string, thickness: number) {
-  root.updateWorldMatrix(true, true);
   const meshes: THREE.Mesh[] = [];
   root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh && !o.userData[INK] && !o.userData.noInk) meshes.push(o as THREE.Mesh);
@@ -75,8 +86,7 @@ function sync(root: THREE.Object3D, enabled: boolean, color: string, thickness: 
       }
       continue;
     }
-    const scale = Math.max(1e-6, mesh.matrixWorld.getMaxScaleOnAxis());
-    const width = (BASE_WIDTH * thickness) / scale;
+    const width = BASE_WIDTH * thickness;
     if (old) {
       const mat = old.material as THREE.MeshLambertMaterial;
       mat.emissive.set(color);

@@ -10,6 +10,7 @@ Optionally describe a scene to Claude and let it set things up for you.
 | Doc | What it is |
 |---|---|
 | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | First video, step by step |
+| [docs/CHARACTERS.md](docs/CHARACTERS.md) | Where to get characters, and what each feature needs from a model |
 | [docs/RENDERING.md](docs/RENDERING.md) | Export: browser, command line, GitHub Actions |
 | [docs/AI.md](docs/AI.md) | Optional AI: Claude Desktop (MCP) or copy-paste |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Free hosting on Render |

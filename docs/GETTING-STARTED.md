@@ -5,8 +5,8 @@ Use Chrome. Everything stays on your PC.
 1. **Start:** `npm run dev`, open http://localhost:5173.
 2. **Folder:** click *Choose folder* and pick an empty folder, e.g. `D:\CartoonStudio`. Chrome asks for permission once; after a restart it asks again with one click. Projects are saved here as normal files (`Projects/<name>/project.json`, `Characters/`, `Audio/`, `Exports/`...).
 3. **Project:** name it, choose 16:9 (YouTube) or 9:16 (Shorts), 720p to test.
-4. **Character:** *Import GLB* (free rigged models: Quaternius, Kenney, Mixamo; check each license). The Character tab shows bones, expressions and whether it can lip-sync.
-5. **Scene:** Scene tab, pick a preset (village, forest...), move things with W / E / R (move, rotate, scale). Save the camera with *Save current view*.
+4. **Character:** *Import GLB* (also `.gltf` and `.vrm`; free models: Quaternius, Kenney, Mixamo, VRoid; check each license, see [CHARACTERS.md](CHARACTERS.md)). The Character tab shows bones, expressions and whether it can lip-sync.
+5. **Scene:** Scene tab, pick a preset (village, forest...), move things with W / E / R (move, rotate, scale). Save the camera with *Save current view*. The *Cartoon look* group turns the ink outline on or off and sets its color and width.
 6. **Animate:** Animation tab. Move the playhead, move the object, press **K** (or turn on the ● Auto button). Add *Walking* clips from the model's own animations.
 7. **Voice:** Voice tab, find your mic, record. Trim, split, fade. Add music and effects on other tracks.
 8. **Lip sync:** Lip Sync tab, tap A / E / I / O / U / M while the audio plays, or *Generate from voice track* and fix the shapes.

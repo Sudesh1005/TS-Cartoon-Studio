@@ -12,3 +12,6 @@ from the sources below if you need them.
 
 CC-BY 4.0 requires credit if a model appears in a published video. Put the
 author names above in the video description.
+| VRM1_Sample.vrm | pixiv Inc. (three-vrm sample, VRoid-style anime girl) | VRM 1.0 licence: commercial use allowed, credit not required, modification and redistribution allowed (read from the file's own metadata) | https://github.com/pixiv/three-vrm/tree/dev/packages/three-vrm/examples/models |
+
+VRM1_Sample.vrm has 57 face morph targets, including the vowel mouth shapes (Fcl_MTH_A/I/U/E/O) that the lip-sync tab maps automatically. It has no animation clips: poses and head/arm movement are keyframed by hand (walk cycles are not supported for it yet).

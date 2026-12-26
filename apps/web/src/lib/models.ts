@@ -31,7 +31,8 @@ export const MAX_MODEL_BYTES = 200 * 1024 * 1024;
 
 export function validateModelFile(file: File): string | null {
   const ext = file.name.split(".").pop()?.toLowerCase();
-  if (ext !== "glb" && ext !== "gltf") return `${file.name}: only .glb or .gltf files are supported.`;
+  // .vrm (VRoid / VRM avatars) is a normal .glb inside; the extra VRM data is ignored.
+  if (ext !== "glb" && ext !== "gltf" && ext !== "vrm") return `${file.name}: only .glb, .gltf or .vrm files are supported.`;
   if (file.size === 0) return `${file.name}: file is empty.`;
   if (file.size > MAX_MODEL_BYTES)
     return `${file.name}: too large (${(file.size / 1048576).toFixed(0)} MB, max 200 MB).`;

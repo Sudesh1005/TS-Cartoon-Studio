@@ -22,3 +22,4 @@ out/
 
 # e2e scratch output
 tests/e2e/.work/
+samples/*.vrm

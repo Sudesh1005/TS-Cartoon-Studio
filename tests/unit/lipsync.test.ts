@@ -5,6 +5,11 @@ const ok = (n: string, c: boolean) => { if (!c) { fail++; console.log("FAIL", n)
 const k = (t: number, id: number, a = 1) => ({ t, v: [id, a], ease: "hold" as const });
 const keys = [k(1, 1), k(2, 0), k(3, 4, 0.5)];
 const near = (a: number | undefined, b: number, e = 1e-6) => Math.abs((a ?? 0) - b) < e;
+const vroid = ["Face_Blendshape.Fcl_MTH_Neutral", "Face_Blendshape.Fcl_MTH_Close", "Face_Blendshape.Fcl_MTH_A", "Face_Blendshape.Fcl_MTH_I", "Face_Blendshape.Fcl_MTH_U", "Face_Blendshape.Fcl_MTH_E", "Face_Blendshape.Fcl_MTH_O", "Face_Blendshape.Fcl_MTH_Joy"];
+const vm = autoMapMorphs(vroid);
+ok("VRoid vowels map to Fcl_MTH_A/E/I/O/U", vm.A?.[0]?.morph.endsWith("MTH_A") === true && vm.E?.[0]?.morph.endsWith("MTH_E") === true && vm.I?.[0]?.morph.endsWith("MTH_I") === true && vm.O?.[0]?.morph.endsWith("MTH_O") === true && vm.U?.[0]?.morph.endsWith("MTH_U") === true);
+ok("VRoid closed lips map to Fcl_MTH_Close", vm.MBP?.[0]?.morph.endsWith("MTH_Close") === true);
+ok("VRoid model gets the morph rig", detectRig(vroid, []).mode === "morph");
 ok("before first key: nothing", Object.keys(visemeWeights(keys, 0)).length === 0);
 ok("on key A: A=1", near(visemeWeights(keys, 1)[1], 1));
 ok("holds A between keys", near(visemeWeights(keys, 1.5)[1], 1));
