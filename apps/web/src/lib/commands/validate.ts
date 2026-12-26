@@ -17,6 +17,26 @@ export function describeCommand(c: Command): string {
     case "add_caption": return `Add subtitle "${c.text.length > 40 ? c.text.slice(0, 40) + "…" : c.text}"`;
     case "clear_captions": return "Remove all subtitles of this scene";
     case "set_caption_style": return "Change subtitle look";
+    case "duplicate_scene": return "Duplicate scene";
+    case "remove_scene": return `DELETE scene "${c.scene}"`;
+    case "move_scene": return `Move scene "${c.scene}" ${c.direction}`;
+    case "set_transition": return `Transition: ${c.kind}`;
+    case "set_project": return "Change video format (shape, resolution, fps)";
+    case "set_background": return `Background: ${c.kind}`;
+    case "duplicate_object": return `Duplicate "${c.object}"`;
+    case "remove_keyframes": return `DELETE keyframes of "${c.object}"${c.channel ? ` (${c.channel})` : ""}`;
+    case "remove_clip": return `DELETE animation clip${c.clip ? ` "${c.clip}"` : ""} of "${c.object}"`;
+    case "set_bone": return `Pose bone "${c.bone}" of "${c.object}"${c.time !== undefined ? ` at ${c.time}s` : ""}`;
+    case "set_character": return `Change character "${c.object}" (shading, parts, materials)`;
+    case "set_texture": return `Apply texture "${c.texture}" to "${c.object}"`;
+    case "set_lipsync_rig": return `Lip-sync rig of "${c.object}": ${c.mode}`;
+    case "generate_lipsync": return `Generate mouth keys for "${c.object}" from the voice`;
+    case "add_audio_track": return `Add ${c.kind} track`;
+    case "place_audio": return `Place audio "${c.asset}" at ${c.start}s`;
+    case "set_audio_clip": return `Change audio clip "${c.asset}"`;
+    case "remove_audio_clip": return `DELETE audio clip "${c.asset}"`;
+    case "set_audio_track": return `Change audio track "${c.track}"`;
+    case "fit_scene_to_audio": return "Make the scene as long as its audio";
     case "set_camera": return "Set scene camera";
     case "add_scene": return `Add scene${c.name ? ` "${c.name}"` : ""}`;
     case "select_scene": return `Open scene "${c.scene}"`;
@@ -54,5 +74,6 @@ export function validateCommands(raw: unknown): { commands: Command[]; errors: s
 }
 
 /** Does the batch delete anything? (The UI asks the user first.) */
-export const isDestructive = (cs: Command[]) => cs.some((c) => c.type === "remove_object");
+const DESTRUCTIVE = new Set<string>(["remove_object", "remove_scene", "remove_keyframes", "remove_clip", "remove_audio_clip"]);
+export const isDestructive = (cs: Command[]) => cs.some((c) => DESTRUCTIVE.has(c.type));
 

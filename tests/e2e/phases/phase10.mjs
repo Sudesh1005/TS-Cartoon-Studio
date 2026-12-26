@@ -16,7 +16,7 @@ const mcp = new Client({ name: "test", version: "1" });
 await mcp.connect(transport);
 const tools = (await mcp.listTools()).tools.map((t) => t.name).sort();
 checks.tools = tools.join(",");
-checks.toolsOk = tools.join(",") === "get_command_reference,get_studio_state,run_commands,take_screenshot";
+checks.toolsOk = tools.join(",") === "export_video,get_command_reference,get_studio_state,import_files,library_action,project_action,run_commands,take_screenshot";
 const ref = await mcp.callTool({ name: "get_command_reference", arguments: {} });
 checks.referenceHasCommands = ref.content[0].text.includes("add_model") && ref.content[0].text.includes("set_mouth");
 const notConn = await mcp.callTool({ name: "get_studio_state", arguments: {} });

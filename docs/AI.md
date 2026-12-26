@@ -24,12 +24,26 @@ One-time setup:
 3. Open TS Cartoon Studio, open a project, AI tab, switch on **Let Claude Desktop connect to this app**. Status turns green.
 4. In Claude Desktop: *"Use TS Cartoon Studio to build a village street with two houses, a tree and a lamp, then take a screenshot."*
 
-Tools Claude gets: `get_command_reference`, `get_studio_state`, `run_commands`, `take_screenshot`.
+Tools Claude gets:
+
+| Tool | What it does |
+|---|---|
+| `get_command_reference` | Every editing command and its fields |
+| `get_studio_state` | Scenes, objects, models (clips, bones, morphs, materials), audio and image files, captions, look |
+| `run_commands` | A batch of editing commands. All or nothing: if one fails, the whole batch is rolled back |
+| `take_screenshot` | A picture of the 3D viewport |
+| `import_files` | Brings files from this PC into the open project: models (.glb .gltf .vrm), audio (.wav .mp3 .ogg .webm .m4a .aac .flac), images (.png .jpg .webp) |
+| `project_action` | List, open, create and save projects in the workspace folder |
+| `library_action` | List the character and scene library, save to it, add from it |
+| `export_video` | Start a Draft (720p 24fps) or Final (1080p 30fps) MP4 export, check progress, cancel |
+
+The editing commands cover everything on the Object, Character, Scene, Animation, Voice, Lip Sync and Subtitles tabs: add/duplicate/remove objects and scenes, reorder scenes, transitions, project format, sky/background, lighting, look (cartoon or realistic), camera, keyframes, clips, bone poses, materials and textures, lip-sync rig and keys (including generate from voice), audio tracks and clips, fit scene to audio, captions.
 
 Safety:
 
 - The bridge listens on `127.0.0.1` only and accepts only browser pages from `http://localhost:5173` (or 4173) and the author's GitHub Pages site `https://sudesh1005.github.io`. Add other addresses with `CARTOON_ORIGINS`. Change the port with `CARTOON_MCP_PORT` (and the same number in the AI tab).
-- Deleting objects always shows an Allow / Deny dialog. "Ask me before every change" makes every batch ask.
+- Deleting (objects, scenes, keyframes, clips, audio clips) always shows an Allow / Deny dialog in the app. "Ask me before every change" makes every batch, import, project, library and export action ask.
+- `import_files` only reads files with the extensions above, at most 100 MB each, and only sends their bytes to the app. It never executes anything.
 - No API key is involved; nothing is sent anywhere except what Claude Desktop itself sends to Anthropic in your chat.
 - Keep the tab open while Claude works. Several bridge processes can run at once (Claude Desktop starts one per chat, Claude Code starts its own): the first owns the port, the others relay through it, and one of them takes over if the first exits.
 
@@ -41,6 +55,9 @@ AI tab, B: write what you want, **Copy prompt for Claude** (it contains the comm
 
 - Only models already imported in the project can be added. Clips and morph names must exist on that model (the AI is told which).
 - Lip-sync keys only move a mouth if the character has a lip-sync rig (Lip Sync tab).
-- Undo of a batch that added a scene empties that scene; remove it from the scene list if you do not want it.
+- Ctrl+Z undoes object, keyframe, clip, audio and caption edits. Scene-level settings (lighting, look, sky, transitions, scene order, project format) are not undoable; Claude can set them back with another command.
+- `.gltf` files that point to separate .bin/texture files cannot be imported; use .glb.
+- Export needs the app tab in front and Chrome with WebCodecs. The MP4 is saved in the project Exports folder.
+- After rebuilding the bridge (`npm run build:mcp`), quit Claude Desktop fully (File, Exit) and open it again.
 - The Claude Desktop bridge is not available in the hosted (Render) version unless you add its address to `CARTOON_ORIGINS`.
 - Not built: a chat panel inside the app that calls an LLM API with a key on the backend. The server already has the config hooks (`AI_PROVIDER`, keys as environment variables); say if you want it.

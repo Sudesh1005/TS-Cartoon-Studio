@@ -2,6 +2,7 @@ import { useAi, savePref } from "../../store/ai";
 import { useProject } from "../../store/project";
 import { captureViewport } from "./capture";
 import { describeCommand, describeStudio, executeCommands, isDestructive, validateCommands } from "./execute";
+import { exportAction, importFromBridge, libraryAction, projectAction } from "./actions";
 
 /**
  * Connection to the local Claude bridge (apps/mcp). The bridge runs on this PC and only accepts connections from
@@ -67,6 +68,35 @@ async function handle(op: string, payload: unknown): Promise<unknown> {
     const report = executeCommands(commands);
     ai.addLog("claude", report.ok, report.ok ? `Applied ${commands.length} command(s) (Ctrl+Z undoes them all).` : report.error ?? "Failed");
     return report;
+  }
+  // Not editor commands: files, projects, library, export. Each is the same function a button calls.
+  const doit = async (title: string, line: string, fn: () => Promise<unknown>) => {
+    if (ai.askAlways && !(await ask(title, [line]))) {
+      ai.addLog("claude", false, `You denied: ${line}`);
+      throw new Error("The user denied this in the app. Nothing was changed.");
+    }
+    try {
+      const r = await fn();
+      ai.addLog("claude", true, line);
+      return r;
+    } catch (e) {
+      ai.addLog("claude", false, `${line}: ${e instanceof Error ? e.message : String(e)}`);
+      throw e;
+    }
+  };
+  const p = payload as { name?: string; action?: string; quality?: string };
+  if (op === "import") return doit("Claude wants to import a file", `Import ${p.name ?? "a file"}`, () => importFromBridge(payload));
+  if (op === "project") {
+    if (p.action === "list") return projectAction(payload);
+    return doit("Claude wants to change the open project", `Project: ${p.action}${p.name ? ` "${p.name}"` : ""}`, () => projectAction(payload));
+  }
+  if (op === "library") {
+    if (p.action === "list") return libraryAction(payload);
+    return doit("Claude wants to use the library", `Library: ${p.action}${p.name ? ` "${p.name}"` : ""}`, () => libraryAction(payload));
+  }
+  if (op === "export") {
+    if (p.action === "status" || p.action === "cancel") return exportAction(payload);
+    return doit("Claude wants to render the video", `Export video (${p.quality ?? "current settings"})`, () => exportAction(payload));
   }
   throw new Error(`Unknown request: ${op}`);
 }

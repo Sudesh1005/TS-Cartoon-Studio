@@ -2,6 +2,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { WebSocketServer, WebSocket } from "ws";
 import { z } from "zod";
+import fs from "node:fs";
+import path from "node:path";
 import { COMMAND_REFERENCE, MAX_COMMANDS } from "@cartoon/schema/commands";
 
 /**
@@ -195,7 +197,7 @@ function start() {
   const wss = new WebSocketServer({
     host: "127.0.0.1",
     port: PORT,
-    maxPayload: 8 * 1024 * 1024,
+    maxPayload: 256 * 1024 * 1024, // a relay forwards whole imported files (up to 100 MB) through here
     verifyClient: (info, done) => {
       // Browser pages must come from an allowed address. No Origin = another local process (relay).
       const ok = info.origin ? ORIGINS.has(info.origin) : true;
@@ -256,7 +258,7 @@ mcp.registerTool(
   {
     title: "Run editor commands",
     description:
-      "Apply a batch of editor commands to the active scene of the open project (see get_command_reference). All-or-nothing, one undo step for the user. Deleting objects asks the user for permission in the app. Typical flow: get_studio_state, run_commands, take_screenshot to check, adjust.",
+      "Apply a batch of editor commands to the active scene of the open project (see get_command_reference). All-or-nothing, one undo step for the user. Deleting things (objects, scenes, keyframes, clips, audio clips) asks the user for permission in the app. Typical flow: get_studio_state, run_commands, take_screenshot to check, adjust.",
     inputSchema: {
       commands: z.array(z.record(z.string(), z.unknown())).min(1).max(MAX_COMMANDS).describe("List of command objects, each with a 'type'."),
     },
@@ -288,6 +290,110 @@ mcp.registerTool(
           { type: "text" as const, text: `${shot.width}x${shot.height} viewport picture` },
         ],
       };
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+/* ----- files, projects, library, export ----- */
+
+const IMPORTABLE = /\.(glb|gltf|vrm|wav|mp3|ogg|oga|webm|m4a|aac|flac|png|jpe?g|webp)$/i;
+const MAX_IMPORT_BYTES = 100 * 1024 * 1024;
+
+mcp.registerTool(
+  "import_files",
+  {
+    title: "Import files into the project",
+    description:
+      "Bring files from this PC into the open project, like the Import buttons: 3D models (.glb, .gltf with embedded data, .vrm), audio (.wav .mp3 .ogg .m4a .flac .webm) and images (.png .jpg .webp). Give full paths, e.g. C:\\Users\\me\\Videos\\models\\Appu.glb. Only files with those extensions, up to 100 MB each. Returns what each model contains (clips, morph targets, bones, materials) so you can use it in commands. After importing a model use add_model, after audio use place_audio, after an image use set_background or set_texture.",
+    inputSchema: { paths: z.array(z.string().min(1).max(1000)).min(1).max(40).describe("Full file paths.") },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+  },
+  async ({ paths }) => {
+    const out: Record<string, unknown>[] = [];
+    for (const p of paths) {
+      try {
+        const abs = path.resolve(p);
+        if (!IMPORTABLE.test(abs)) throw new Error("Only .glb .gltf .vrm (models), .wav .mp3 .ogg .m4a .flac .webm (audio) and .png .jpg .webp (images) can be imported.");
+        const st = await fs.promises.stat(abs);
+        if (!st.isFile()) throw new Error("Not a file.");
+        if (st.size === 0) throw new Error("The file is empty.");
+        if (st.size > MAX_IMPORT_BYTES) throw new Error(`Too large (${Math.round(st.size / 1048576)} MB, the limit is 100 MB).`);
+        const buf = await fs.promises.readFile(abs);
+        const r = (await ask("import", { name: path.basename(abs), base64: buf.toString("base64") }, 240_000)) as Record<string, unknown>;
+        out.push({ file: abs, ...r });
+      } catch (e) {
+        out.push({ file: p, error: e instanceof Error ? e.message : String(e) });
+      }
+    }
+    return text(JSON.stringify(out, null, 1), out.length > 0 && out.every((x) => "error" in x));
+  },
+);
+
+mcp.registerTool(
+  "project_action",
+  {
+    title: "Projects: list, open, create, save",
+    description:
+      "list = projects in the user's workspace folder. open = open one by name (the current project is saved first). create = new project with name and optional aspect (16:9 or 9:16), resolution (720p or 1080p), fps (24, 30 or 60). save = save the open project now (it also saves by itself a few seconds after changes). Needs the workspace folder to be chosen in the app.",
+    inputSchema: {
+      action: z.enum(["list", "open", "create", "save"]),
+      name: z.string().min(1).max(120).optional(),
+      aspect: z.enum(["16:9", "9:16"]).optional(),
+      resolution: z.enum(["720p", "1080p"]).optional(),
+      fps: z.union([z.literal(24), z.literal(30), z.literal(60)]).optional(),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+  },
+  async (args) => {
+    try {
+      return text(JSON.stringify(await ask("project", args, 60_000), null, 1));
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+mcp.registerTool(
+  "library_action",
+  {
+    title: "Library of characters and scenes",
+    description:
+      "The shared library in the workspace folder, usable from every project. list = names of saved characters and scenes. save_character (object, name) and save_scene (name, optional scene) save from the open project. add_character (name) places a saved character in the active scene; add_scene (name) adds a saved scene to the project.",
+    inputSchema: {
+      action: z.enum(["list", "save_character", "save_scene", "add_character", "add_scene"]),
+      name: z.string().min(1).max(120).optional(),
+      object: z.string().min(1).max(120).optional(),
+      scene: z.string().min(1).max(120).optional(),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+  },
+  async (args) => {
+    try {
+      return text(JSON.stringify(await ask("library", args, 120_000), null, 1));
+    } catch (e) {
+      return fail(e);
+    }
+  },
+);
+
+mcp.registerTool(
+  "export_video",
+  {
+    title: "Render the video (MP4)",
+    description:
+      "Renders the project to an MP4 in the user's browser (their GPU) and saves it in the project's Exports folder. action start: quality draft (720p 24fps, for checking), final (1080p 30fps), or leave out to use the project's own format; scenes optionally lists scene names to render only those. It returns at once: then call action status every 10-20 seconds until done or error. action cancel stops it. Rendering needs the Cartoon Studio tab to stay in front and the PC awake. Tell the user the file path when done.",
+    inputSchema: {
+      action: z.enum(["start", "status", "cancel"]),
+      quality: z.enum(["draft", "final"]).optional(),
+      scenes: z.array(z.string().min(1).max(120)).max(50).optional(),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+  },
+  async (args) => {
+    try {
+      return text(JSON.stringify(await ask("export", args, 60_000), null, 1));
     } catch (e) {
       return fail(e);
     }

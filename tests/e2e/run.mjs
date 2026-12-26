@@ -33,7 +33,7 @@ if (!(await up())) {
 }
 
 const wanted = process.argv.slice(2).map(String);
-const phases = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, "ui"].filter((n) => !wanted.length || wanted.includes(String(n)));
+const phases = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, "ui"].filter((n) => !wanted.length || wanted.includes(String(n)));
 let bad = 0;
 for (const n of phases) {
   const t0 = Date.now();

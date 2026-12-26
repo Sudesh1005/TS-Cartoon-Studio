@@ -4,7 +4,7 @@
 |---|---|---|
 | `npm run typecheck` | TypeScript in every workspace | seconds |
 | `npm test` | Unit tests of the pure logic: animation interpolation, lip-sync shapes, export plan, AI command validation, reply parsing, project-file schema (old files must still load) | seconds |
-| `npm run test:e2e` | Real Chrome against the dev server: every phase 2-11 (import, characters, scenes, keyframes, recording with a fake mic, lip sync, MP4 export, project folders and ZIP, Claude bridge). `npm run test:e2e -- 5 8` runs only phases 5 and 8 | about 5 minutes |
+| `npm run test:e2e` | Real Chrome against the dev server: every phase 2-13 (import, characters, scenes, keyframes, recording with a fake mic, lip sync, MP4 export, project folders and ZIP, subtitles, realistic look, Claude bridge with a real MCP client and every Claude tool). `npm run test:e2e -- 5 8` runs only phases 5 and 8 | about 5 minutes |
 | `npm run build && npm run test:prod` | The production build: loads without errors, no dev hooks, deep links work, browser features present, bundle size | seconds |
 
 The browser tests need Chrome (`CHROME_PATH` if it is not in the default Windows folder) and `samples/RobotExpressive.glb` ([samples/README.md](../samples/README.md)). They use a private browser folder instead of the Windows folder picker, and a fake microphone.
