@@ -28,7 +28,7 @@ Tools Claude gets: `get_command_reference`, `get_studio_state`, `run_commands`, 
 
 Safety:
 
-- The bridge listens on `127.0.0.1` only and accepts only browser pages from `http://localhost:5173` (or 4173). Add other addresses with `CARTOON_ORIGINS`. Change the port with `CARTOON_MCP_PORT` (and the same number in the AI tab).
+- The bridge listens on `127.0.0.1` only and accepts only browser pages from `http://localhost:5173` (or 4173) and the author's GitHub Pages site `https://sudesh1005.github.io`. Add other addresses with `CARTOON_ORIGINS`. Change the port with `CARTOON_MCP_PORT` (and the same number in the AI tab).
 - Deleting objects always shows an Allow / Deny dialog. "Ask me before every change" makes every batch ask.
 - No API key is involved; nothing is sent anywhere except what Claude Desktop itself sends to Anthropic in your chat.
 - Keep the tab open while Claude works. Several bridge processes can run at once (Claude Desktop starts one per chat, Claude Code starts its own): the first owns the port, the others relay through it, and one of them takes over if the first exits.

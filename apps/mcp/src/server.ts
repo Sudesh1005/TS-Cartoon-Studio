@@ -21,6 +21,8 @@ const ORIGINS = new Set(
     "http://127.0.0.1:5173",
     "http://localhost:4173",
     "http://127.0.0.1:4173",
+    // The author's GitHub Pages site (https://sudesh1005.github.io/TS-Cartoon-Studio/). Forks: use CARTOON_ORIGINS.
+    "https://sudesh1005.github.io",
     ...(process.env.CARTOON_ORIGINS ?? "").split(","),
   ]
     .map((s) => s.trim())
