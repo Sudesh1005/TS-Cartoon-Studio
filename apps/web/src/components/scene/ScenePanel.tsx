@@ -6,6 +6,7 @@ import { useObjects, useProject } from "../../store/project";
 import { PRESETS, presetById, type PresetId } from "../../lib/presets";
 import { importTextureIntoProject } from "../../lib/projectIO";
 import { saveSceneToLibrary } from "../../lib/sceneLibrary";
+import { applyLookPreset, type LookPresetId } from "../../lib/lookPresets";
 
 export const field = "bg-bg border border-border rounded px-2 py-1 text-text focus:outline-none focus:border-accent";
 export const btn = "px-2 py-1 rounded bg-panel-2 border border-border hover:border-accent hover:bg-accent/25 text-xs disabled:opacity-40";
@@ -62,6 +63,9 @@ export default function ScenePanel({ scene }: { scene: Scene }) {
   const setEnv = (patch: Partial<Environment>) => updateScene(scene.id, { environment: { ...env, ...patch } });
   const setLight = (patch: Partial<Lighting>) => updateScene(scene.id, { lighting: { ...light, ...patch } });
   const setOutline = (patch: Partial<typeof look.outline>) => updateScene(scene.id, { look: { ...look, outline: { ...look.outline, ...patch } } });
+  const setLook = (patch: Partial<typeof look>) => updateScene(scene.id, { look: { ...look, ...patch } });
+  const setGrade = (patch: Partial<typeof look.grade>) => updateScene(scene.id, { look: { ...look, grade: { ...look.grade, ...patch } } });
+  const applyPreset = (id: LookPresetId) => updateScene(scene.id, applyLookPreset(look, light, id));
   const bg = env.background;
 
   return (
@@ -194,7 +198,23 @@ export default function ScenePanel({ scene }: { scene: Scene }) {
         </Row>
       </Group>
 
-      <Group title="Cartoon look">
+      <Group title="Look">
+        <Row label="Style">
+          <select aria-label="Look style" value={look.style} onChange={(e) => setLook({ style: e.target.value as "cartoon" | "realistic" })} className={`${field} flex-1`}>
+            <option value="cartoon">Cartoon (toon shading)</option>
+            <option value="realistic">Realistic (PBR + sky light)</option>
+          </select>
+        </Row>
+        <div className="flex gap-2">
+          <button className={btn} onClick={() => applyPreset("cartoon")} title="Toon shading, ink line, no grading">Cartoon preset</button>
+          <button className={btn} onClick={() => applyPreset("realistic")} title="Also sets a low warm sun, soft sky light, filmic tone mapping, no ink line">Realistic preset</button>
+        </div>
+        {look.style === "realistic" && <Slider label="Sky light" value={look.reflections} min={0} max={3} step={0.05} onChange={(v) => setLook({ reflections: v })} />}
+        <Slider label="Exposure" value={look.grade.exposure} min={0.3} max={3} step={0.05} onChange={(v) => setGrade({ exposure: v })} />
+        <Slider label="Contrast" value={look.grade.contrast} min={0.5} max={1.8} step={0.01} onChange={(v) => setGrade({ contrast: v })} />
+        <Slider label="Saturation" value={look.grade.saturation} min={0} max={2} step={0.01} onChange={(v) => setGrade({ saturation: v })} />
+        <Slider label="Vignette" value={look.grade.vignette} min={0} max={1} step={0.01} onChange={(v) => setGrade({ vignette: v })} />
+        <p className="text-muted text-xs">Realistic works best with realistic models. The built-in props are simple shapes; imported GLB models keep their own textures. Presets change the lighting too, and scene settings are not part of Ctrl+Z.</p>
         <Row label="Ink outline">
           <input type="checkbox" checked={look.outline.enabled} onChange={(e) => setOutline({ enabled: e.target.checked })} />
         </Row>

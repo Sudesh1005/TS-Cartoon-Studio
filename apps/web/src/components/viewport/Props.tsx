@@ -1,10 +1,10 @@
 import type { ThreeElements } from "@react-three/fiber";
 import type { PropKind } from "@cartoon/schema";
-import { toonGradient } from "../../lib/modelParts";
+import LookMaterial from "./LookMaterial";
 
-/** Cartoon-shaded material used by all built-in props. */
+/** Material used by all built-in props (toon or realistic, depending on the scene look). */
 function M({ c, emissive }: { c: string; emissive?: string }) {
-  return <meshToonMaterial color={c} gradientMap={toonGradient()} emissive={emissive ?? "#000000"} />;
+  return <LookMaterial color={c} emissive={emissive} />;
 }
 
 type P = ThreeElements["mesh"] & { c: string; emissive?: string; children: React.ReactNode };

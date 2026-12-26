@@ -5,6 +5,7 @@ import { useProject } from "../../store/project";
 import { useAssets } from "../../store/assets";
 import { useEditor } from "../../store/editor";
 import { PROP_LABEL, makeProp, presetById } from "../presets";
+import { applyLookPreset } from "../lookPresets";
 import { VISEMES, VISEME_CHANNEL } from "../lipsync/visemes";
 
 /** Result of one command, in the order sent. */
@@ -201,14 +202,25 @@ function run(c: Command): string {
     }
     case "set_look": {
       const s = activeScene();
-      const o = s.look.outline;
+      const base = c.preset ? applyLookPreset(s.look, s.lighting, c.preset) : { look: s.look, lighting: s.lighting };
+      const l = base.look;
+      const o = l.outline;
       P.updateScene(s.id, {
+        lighting: base.lighting,
         look: {
-          ...s.look,
+          ...l,
+          style: c.style ?? l.style,
+          reflections: c.reflections ?? l.reflections,
+          grade: {
+            exposure: c.exposure ?? l.grade.exposure,
+            contrast: c.contrast ?? l.grade.contrast,
+            saturation: c.saturation ?? l.grade.saturation,
+            vignette: c.vignette ?? l.grade.vignette,
+          },
           outline: { enabled: c.outline ?? o.enabled, color: c.outline_color ?? o.color, thickness: c.outline_thickness ?? o.thickness },
         },
       });
-      return "Cartoon outline updated.";
+      return c.preset ? `${c.preset} look applied.` : "Look updated.";
     }
     case "add_caption": {
       checkTime(c.start);

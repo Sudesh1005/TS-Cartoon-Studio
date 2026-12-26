@@ -11,6 +11,7 @@ import SceneObjects from "../viewport/SceneObjects";
 import AnimationDriver from "../viewport/AnimationDriver";
 import SceneEnvironment from "../viewport/SceneEnvironment";
 import CaptionPreview from "../captions/CaptionPreview";
+import GradePreview from "../captions/GradePreview";
 import { CaptureHook, DevHook, FocusController, SceneCameraController } from "../viewport/ViewportHelpers";
 
 const MODES: { id: TransformMode; label: string; key: string }[] = [
@@ -94,6 +95,7 @@ export default function Viewport() {
           className="relative border-2 border-accent shadow-[0_0_0_9999px_rgba(0,0,0,0.22)]"
           style={{ aspectRatio: String(ratio), width: `min(100cqw, 100cqh * ${ratio})` }}
         >
+          <GradePreview />
           <CaptionPreview />
         </div>
       </div>

@@ -146,7 +146,7 @@ export async function exportVideo(opts: {
       const ps = plan.scenes[info.sceneIndex]!;
       const scene = project.scenes.find((s) => s.id === ps.sceneId)!;
       const picture = await stage.renderFrame(scene, info.t);
-      compose(out, picture, info.black, { scene, t: info.t, style: project.settings.captions });
+      compose(out, picture, info.black, { scene, t: info.t, style: project.settings.captions }, scene.look.grade);
       const frame = new VideoFrame(out, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
       venc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
       frame.close();

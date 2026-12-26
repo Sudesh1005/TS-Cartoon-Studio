@@ -85,6 +85,13 @@ export const CommandSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('set_look'),
+    preset: z.enum(['cartoon', 'realistic']).optional(),
+    style: z.enum(['cartoon', 'realistic']).optional(),
+    exposure: num.min(0.3).max(3).optional(),
+    reflections: num.min(0).max(3).optional(),
+    contrast: num.min(0.5).max(1.8).optional(),
+    saturation: num.min(0).max(2).optional(),
+    vignette: num.min(0).max(1).optional(),
     outline: z.boolean().optional(),
     outline_color: color.optional(),
     outline_thickness: num.min(0.2).max(4).optional(),
@@ -182,7 +189,10 @@ remove_object   {type, object}
 apply_preset    {type, preset: village|forest|school|house|city|garden|street, with_objects? (default true)}
 set_environment {type, sky_top?, sky_bottom?, background_color?, ground_color?, ground_visible?, fog?{enabled?,color?,near?,far?}}
 set_lighting    {type, ambient? 0-3, sun_intensity? 0-5, sun_color?, sun_azimuth_deg?, sun_elevation_deg? 5-90, shadows?}
-set_look        {type, outline? (ink line around objects, on by default), outline_color?, outline_thickness? 0.2-4 (1 = about 2 cm)}
+set_look        {type, preset? cartoon|realistic (one click look: realistic = PBR materials, soft sky light, filmic tone mapping, no ink line, low warm sun; applied first, the other fields then override it),
+                 style? cartoon|realistic, exposure? 0.3-3, reflections? 0-3 (strength of the sky light), contrast? 0.5-1.8, saturation? 0-2, vignette? 0-1 (dark corners),
+                 outline? (ink line around objects, on by default in cartoon), outline_color?, outline_thickness? 0.2-4 (1 = about 2 cm)}
+                 Realistic look needs realistic models: the built-in props are simple shapes; imported GLB characters keep their own textures.
 add_caption     {type, text, start, end}   (subtitle burned into the video for the active scene; Tamil is fine; seconds)
 clear_captions  {type}   (removes every subtitle of the active scene)
 set_caption_style {type, size? 2-12 (% of frame height), position? 10-95 (% from top, 76 = lower middle), color?, outline_color?, outline_width? 0-0.4, background_opacity? 0-1, bold?}   (applies to the whole project)

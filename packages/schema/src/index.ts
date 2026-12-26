@@ -159,8 +159,22 @@ export const LightingSchema = z.object({
   shadows: z.boolean().default(true),
 });
 
-/** Cartoon look of a scene: an ink line around every object. */
+/** Color grade applied to the finished picture (same in the editor preview, the browser export and the GitHub render). */
+export const GradeSchema = z.object({
+  /** Brightness through the tone mapper. 1 = unchanged. */
+  exposure: z.number().min(0.3).max(3).default(1),
+  contrast: z.number().min(0.5).max(1.8).default(1),
+  saturation: z.number().min(0).max(2).default(1),
+  /** Dark corners, 0 = none. */
+  vignette: z.number().min(0).max(1).default(0),
+});
+
+/** Look of a scene: cartoon (toon shading + ink line) or realistic (PBR materials + image-based light), plus a color grade. */
 export const LookSchema = z.object({
+  style: z.enum(['cartoon', 'realistic']).default('cartoon'),
+  /** Strength of the image-based light (soft sky light and reflections) in the realistic look. */
+  reflections: z.number().min(0).max(3).default(0.5),
+  grade: GradeSchema.prefault({}),
   outline: z
     .object({
       enabled: z.boolean().default(true),

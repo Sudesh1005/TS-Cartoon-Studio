@@ -13,7 +13,7 @@ export function describeCommand(c: Command): string {
     case "apply_preset": return `Apply preset ${c.preset}${c.with_objects === false ? " (look only)" : " with objects"}`;
     case "set_environment": return "Change sky / ground / fog";
     case "set_lighting": return "Change lighting";
-    case "set_look": return "Change cartoon outline";
+    case "set_look": return c.preset ? `Apply the ${c.preset} look` : "Change look (style, outline, color grade)";
     case "add_caption": return `Add subtitle "${c.text.length > 40 ? c.text.slice(0, 40) + "…" : c.text}"`;
     case "clear_captions": return "Remove all subtitles of this scene";
     case "set_caption_style": return "Change subtitle look";

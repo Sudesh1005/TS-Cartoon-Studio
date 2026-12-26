@@ -103,7 +103,7 @@ export default function HeadlessRender() {
         const picture = await stage.renderFrame(frameScene, info.t);
         out.width = plan.width;
         out.height = plan.height;
-        compose(out, picture, info.black, { scene: frameScene, t: info.t, style: project.settings.captions });
+        compose(out, picture, info.black, { scene: frameScene, t: info.t, style: project.settings.captions }, frameScene.look.grade);
         return out.toDataURL(mime, quality).split(",")[1]!;
       },
       audio: async () => {

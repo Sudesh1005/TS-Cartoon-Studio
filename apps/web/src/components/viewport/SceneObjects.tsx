@@ -3,6 +3,7 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { TransformControls, useHelper } from "@react-three/drei";
 import type { CharacterState, SceneObject } from "@cartoon/schema";
+import LookMaterial from "./LookMaterial";
 import PropMesh from "./Props";
 import { createInstance } from "../../lib/modelParts";
 import { registerGroup, registerInstance, useRegistry } from "../../lib/animation/registry";
@@ -94,7 +95,7 @@ function Node({
       ) : (
         <mesh castShadow receiveShadow>
           <Shape kind={obj.primitive ?? "box"} />
-          <meshToonMaterial color={obj.color} side={obj.primitive === "plane" ? THREE.DoubleSide : THREE.FrontSide} />
+          <LookMaterial color={obj.color} side={obj.primitive === "plane" ? THREE.DoubleSide : THREE.FrontSide} />
         </mesh>
       )}
     </group>

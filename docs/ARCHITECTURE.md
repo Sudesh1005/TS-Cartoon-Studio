@@ -106,6 +106,13 @@ The picture must depend **only on time `t`** (see `window.renderFrame(t)` in the
 - **Workflow:** play the voice and tap the number keys (1-7, 0 = rest) in time, or click shapes at the playhead, or generate starter keys from the voice loudness (no AI; it does not recognise words). Keys are chips on the timeline: drag to retime, shift the whole track, edit shape/amount.
 - Lip sync is part of the pure animation evaluation (`evaluateScene`), so the exported video gets the same mouth as the editor.
 
+## Look: cartoon and realistic
+
+- `scene.look.style` is `cartoon` (toon materials, ink line, no tone mapping) or `realistic` (PBR materials for the built-in props and ground, soft studio light from a built-in room environment, ACES filmic tone mapping, 4096 shadow map). Imported GLB models keep their own materials in both looks (toon only if you switch it on for that character).
+- `scene.look.grade` (exposure, contrast, saturation, vignette) works in both looks. Exposure goes through the renderer, contrast and saturation through the same canvas filter in the preview and the export, the vignette is a radial gradient.
+- `lib/lookPresets.ts` has the Cartoon and Realistic one-click presets (the realistic one also sets a low warm sun). Claude: `set_look {preset}`.
+- Not built: bloom, depth of field, ambient occlusion, HDRI files (.hdr), 4K. They need a post-processing pipeline that works in the offline export and on GitHub CPU rendering.
+
 ## Subtitles (Phase 12)
 
 - **Data:** `scene.captions` (id, start, end, text, in seconds from the scene start) and one look for the whole project, `settings.captions` (size and position as % of the frame height, colors, outline, background, bold). Old projects without them load with defaults.

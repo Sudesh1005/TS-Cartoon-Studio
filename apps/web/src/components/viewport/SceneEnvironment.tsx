@@ -3,7 +3,22 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { getTexture } from "../../lib/textures";
 import { useAssets } from "../../store/assets";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { useActiveScene } from "../../store/project";
+import LookMaterial from "./LookMaterial";
+
+/** Soft studio-style sky light for the realistic look. Built once per renderer, no download needed. */
+const roomLight = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
+function roomEnvironment(gl: THREE.WebGLRenderer): THREE.Texture {
+  let t = roomLight.get(gl);
+  if (!t) {
+    const pm = new THREE.PMREMGenerator(gl);
+    t = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+    roomLight.set(gl, t);
+  }
+  return t;
+}
 
 function gradient(top: string, bottom: string): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -23,7 +38,7 @@ function gradient(top: string, bottom: string): THREE.CanvasTexture {
 /** Sky/background, fog, ground, sun and ambient light of the active scene. */
 export default function SceneEnvironment() {
   const sc = useActiveScene();
-  const { scene, invalidate } = useThree();
+  const { scene, invalidate, gl } = useThree();
   const textures = useAssets((s) => s.textures); // re-run when textures finish loading
 
   const bg = sc?.environment.background;
@@ -52,6 +67,23 @@ export default function SceneEnvironment() {
     };
   }, [bg?.type, bg?.color, bg?.skyTop, bg?.skyBottom, bg?.imageAssetId, textures, scene, invalidate]);
 
+  const style = sc?.look.style;
+  const reflections = sc?.look.reflections ?? 1;
+  const exposure = sc?.look.grade.exposure ?? 1;
+  useEffect(() => {
+    const realistic = style === "realistic";
+    gl.toneMapping = realistic ? THREE.ACESFilmicToneMapping : exposure !== 1 ? THREE.LinearToneMapping : THREE.NoToneMapping;
+    gl.toneMappingExposure = exposure;
+    scene.environment = realistic ? roomEnvironment(gl) : null;
+    scene.environmentIntensity = reflections;
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      if (Array.isArray(m)) m.forEach((x) => (x.needsUpdate = true));
+      else if (m) m.needsUpdate = true;
+    });
+    invalidate();
+  }, [style, reflections, exposure, gl, scene, invalidate]);
+
   const light = sc?.lighting;
   const sunPos = useMemo<[number, number, number]>(() => {
     const az = ((light?.sunAzimuth ?? 45) * Math.PI) / 180;
@@ -71,7 +103,7 @@ export default function SceneEnvironment() {
         intensity={light.sunIntensity}
         color={light.sunColor}
         castShadow={light.shadows}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={style === "realistic" ? [4096, 4096] : [2048, 2048]}
         shadow-camera-left={-25}
         shadow-camera-right={25}
         shadow-camera-top={25}
@@ -85,7 +117,7 @@ export default function SceneEnvironment() {
       {ground.visible && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
           <circleGeometry args={[ground.size / 2, 64]} />
-          <meshToonMaterial color={ground.color} />
+          <LookMaterial color={ground.color} />
         </mesh>
       )}
     </>

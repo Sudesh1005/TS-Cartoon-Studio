@@ -1,6 +1,6 @@
 # AI assistant (optional)
 
-The studio works fully without any AI. The AI tab adds two ways to *describe* a scene in words. In both, the AI only sends **commands** (add a tree, key a position, set the sky). It cannot create models, voices or video, and it cannot do anything the editor UI cannot do. Every command is validated, the whole batch is one undo step (Ctrl+Z), and if one command fails nothing changes.
+The studio works fully without any AI. The AI tab adds two ways to *describe* a scene in words. In both, the AI only sends **commands** (add a tree, key a position, set the sky). It cannot create models, voices or video, and it cannot do anything the editor UI cannot do. Every command is validated and if one command fails nothing changes. A batch of object and animation changes is one undo step (Ctrl+Z). Scene settings (sky, lighting, look, camera, subtitles style) are not part of undo, change them back by hand.
 
 Command list: [packages/schema/src/commands.ts](../packages/schema/src/commands.ts) (the same text is given to the AI as its reference).
 
