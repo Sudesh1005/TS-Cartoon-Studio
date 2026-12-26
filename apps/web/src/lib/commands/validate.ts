@@ -13,6 +13,7 @@ export function describeCommand(c: Command): string {
     case "apply_preset": return `Apply preset ${c.preset}${c.with_objects === false ? " (look only)" : " with objects"}`;
     case "set_environment": return "Change sky / ground / fog";
     case "set_lighting": return "Change lighting";
+    case "set_look": return "Change cartoon outline";
     case "set_camera": return "Set scene camera";
     case "add_scene": return `Add scene${c.name ? ` "${c.name}"` : ""}`;
     case "select_scene": return `Open scene "${c.scene}"`;

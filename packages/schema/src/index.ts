@@ -135,6 +135,18 @@ export const LightingSchema = z.object({
   shadows: z.boolean().default(true),
 });
 
+/** Cartoon look of a scene: an ink line around every object. */
+export const LookSchema = z.object({
+  outline: z
+    .object({
+      enabled: z.boolean().default(true),
+      color: z.string().default('#1b1b2f'),
+      /** Multiplier of the base line width (about 2 cm in world units). */
+      thickness: z.number().min(0.2).max(4).default(1),
+    })
+    .prefault({}),
+});
+
 /** The camera used when this scene is rendered. */
 export const SceneCameraSchema = z.object({
   position: Vec3Schema,
@@ -214,6 +226,7 @@ export const SceneSchema = z.object({
   objects: z.array(SceneObjectSchema).default([]),
   environment: EnvironmentSchema.prefault({}),
   lighting: LightingSchema.prefault({}),
+  look: LookSchema.prefault({}),
   camera: SceneCameraSchema.optional(),
   tracks: z.array(TrackSchema).default([]),
   clips: z.array(ClipInstanceSchema).default([]),
@@ -252,6 +265,7 @@ export type ClipInstance = z.infer<typeof ClipInstanceSchema>;
 export type PropKind = z.infer<typeof PropKindSchema>;
 export type Environment = z.infer<typeof EnvironmentSchema>;
 export type Lighting = z.infer<typeof LightingSchema>;
+export type Look = z.infer<typeof LookSchema>;
 export type SceneCamera = z.infer<typeof SceneCameraSchema>;
 export type PrimitiveKind = z.infer<typeof PrimitiveKindSchema>;
 export type Project = z.infer<typeof ProjectSchema>;

@@ -6,6 +6,7 @@ import { RegistryContext, type Registry } from "../../lib/animation/registry";
 import { SceneOverrideContext } from "../../lib/sceneContext";
 import AnimationDriver from "../viewport/AnimationDriver";
 import SceneEnvironment from "../viewport/SceneEnvironment";
+import OutlineLayer from "../viewport/OutlineLayer";
 import SceneObjects from "../viewport/SceneObjects";
 
 /**
@@ -41,6 +42,7 @@ function Inner({ pose, applied, onGl }: { pose: Pose; applied: React.MutableRefO
       <SceneOverrideContext.Provider value={pose.scene}>
         <SceneEnvironment />
         <SceneObjects readOnly />
+        <OutlineLayer />
         <AnimationDriver time={pose.t} readOnly onApplied={onApplied} />
       </SceneOverrideContext.Provider>
     </RegistryContext.Provider>

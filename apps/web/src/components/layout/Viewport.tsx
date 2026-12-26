@@ -6,6 +6,7 @@ import { useProject } from "../../store/project";
 import { useEditor, type TransformMode } from "../../store/editor";
 import { addModelToScene } from "../../lib/objects";
 import { importModelsIntoProject } from "../../lib/projectIO";
+import OutlineLayer from "../viewport/OutlineLayer";
 import SceneObjects from "../viewport/SceneObjects";
 import AnimationDriver from "../viewport/AnimationDriver";
 import SceneEnvironment from "../viewport/SceneEnvironment";
@@ -73,6 +74,7 @@ export default function Viewport() {
         )}
 
         <SceneObjects />
+        <OutlineLayer />
         <AnimationDriver />
         <FocusController />
         <SceneCameraController />

@@ -199,6 +199,17 @@ function run(c: Command): string {
       });
       return "Lighting updated.";
     }
+    case "set_look": {
+      const s = activeScene();
+      const o = s.look.outline;
+      P.updateScene(s.id, {
+        look: {
+          ...s.look,
+          outline: { enabled: c.outline ?? o.enabled, color: c.outline_color ?? o.color, thickness: c.outline_thickness ?? o.thickness },
+        },
+      });
+      return "Cartoon outline updated.";
+    }
     case "set_camera": {
       const s = activeScene();
       P.updateScene(s.id, { camera: { position: c.position, target: c.target, fov: c.fov ?? s.camera?.fov ?? 50 } });

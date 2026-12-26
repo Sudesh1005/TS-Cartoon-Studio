@@ -58,9 +58,10 @@ export default function ScenePanel({ scene }: { scene: Scene }) {
   const [libName, setLibName] = useState(scene.name);
   const imgInput = useRef<HTMLInputElement>(null);
 
-  const { environment: env, lighting: light } = scene;
+  const { environment: env, lighting: light, look } = scene;
   const setEnv = (patch: Partial<Environment>) => updateScene(scene.id, { environment: { ...env, ...patch } });
   const setLight = (patch: Partial<Lighting>) => updateScene(scene.id, { lighting: { ...light, ...patch } });
+  const setOutline = (patch: Partial<typeof look.outline>) => updateScene(scene.id, { look: { ...look, outline: { ...look.outline, ...patch } } });
   const bg = env.background;
 
   return (
@@ -191,6 +192,18 @@ export default function ScenePanel({ scene }: { scene: Scene }) {
         <Row label="Shadows">
           <input type="checkbox" checked={light.shadows} onChange={(e) => setLight({ shadows: e.target.checked })} />
         </Row>
+      </Group>
+
+      <Group title="Cartoon look">
+        <Row label="Ink outline">
+          <input type="checkbox" checked={look.outline.enabled} onChange={(e) => setOutline({ enabled: e.target.checked })} />
+        </Row>
+        {look.outline.enabled && (
+          <>
+            <Color label="Line color" value={look.outline.color} onChange={(v) => setOutline({ color: v })} />
+            <Slider label="Line width" value={look.outline.thickness} min={0.2} max={4} step={0.1} unit="×" onChange={(v) => setOutline({ thickness: v })} />
+          </>
+        )}
       </Group>
 
       <Group title="Scene camera">

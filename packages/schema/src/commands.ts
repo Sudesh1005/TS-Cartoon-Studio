@@ -84,6 +84,12 @@ export const CommandSchema = z.discriminatedUnion('type', [
     shadows: z.boolean().optional(),
   }),
   z.object({
+    type: z.literal('set_look'),
+    outline: z.boolean().optional(),
+    outline_color: color.optional(),
+    outline_thickness: num.min(0.2).max(4).optional(),
+  }),
+  z.object({
     type: z.literal('set_camera'),
     position: V3,
     target: V3,
@@ -159,6 +165,7 @@ remove_object   {type, object}
 apply_preset    {type, preset: village|forest|school|house|city|garden|street, with_objects? (default true)}
 set_environment {type, sky_top?, sky_bottom?, background_color?, ground_color?, ground_visible?, fog?{enabled?,color?,near?,far?}}
 set_lighting    {type, ambient? 0-3, sun_intensity? 0-5, sun_color?, sun_azimuth_deg?, sun_elevation_deg? 5-90, shadows?}
+set_look        {type, outline? (ink line around objects, on by default), outline_color?, outline_thickness? 0.2-4 (1 = about 2 cm)}
 set_camera      {type, position[x,y,z], target[x,y,z], fov? 15-100}   (the scene's saved camera, used for rendering)
 add_scene       {type, name?, duration? seconds}   (the new scene becomes active)
 select_scene    {type, scene (name or id)}

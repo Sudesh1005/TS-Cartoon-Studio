@@ -51,6 +51,8 @@ const old = { ...JSON.parse(JSON.stringify(p)), scenes: [{ id: "s", name: "Old",
 const parsedOld = parseProject(old);
 ok("old scene without new fields still loads", parsedOld.ok && parsedOld.project.scenes[0]!.environment.ground.color.length > 0);
 ok("bad lighting rejected", !parseProject({ ...old, scenes: [{ id: "s", name: "x", lighting: { sunElevation: 500 } }] }).ok);
+ok("old scene gets the ink outline on by default", parsedOld.ok && parsedOld.project.scenes[0]!.look.outline.enabled === true && parsedOld.project.scenes[0]!.look.outline.thickness === 1);
+ok("bad outline width rejected", !parseProject({ ...old, scenes: [{ id: "s", name: "x", look: { outline: { thickness: 99 } } }] }).ok);
 ok("garbage rejected", !parseProject("nope").ok && !parseProject(null).ok && !parseProject({}).ok);
 
 console.log(fail ? `${fail} FAILED` : "ALL PASS");
