@@ -106,6 +106,14 @@ The picture must depend **only on time `t`** (see `window.renderFrame(t)` in the
 - **Workflow:** play the voice and tap the number keys (1-7, 0 = rest) in time, or click shapes at the playhead, or generate starter keys from the voice loudness (no AI; it does not recognise words). Keys are chips on the timeline: drag to retime, shift the whole track, edit shape/amount.
 - Lip sync is part of the pure animation evaluation (`evaluateScene`), so the exported video gets the same mouth as the editor.
 
+## Subtitles (Phase 12)
+
+- **Data:** `scene.captions` (id, start, end, text, in seconds from the scene start) and one look for the whole project, `settings.captions` (size and position as % of the frame height, colors, outline, background, bold). Old projects without them load with defaults.
+- **Drawing:** one function, `drawCaption` in `lib/captions.ts`, is used by the editor preview (a canvas over the frame guide), the browser export and the headless/GitHub render. So the editor shows exactly what the video gets. Subtitles are drawn on the finished picture (before the fade to black), so they stay sharp and are not affected by the 3D post effects.
+- **Font:** Noto Sans Tamil (OFL license) is bundled with the app (`@fontsource/noto-sans-tamil`), so Tamil letters join correctly on every PC and on GitHub Actions, with no font install.
+- **UI:** Subtitles tab (script spread, add at playhead, .srt import, per line edit, look) and an amber lane in the timeline (drag to move, drag the ends to resize). Edits are undoable.
+- **Claude commands:** `add_caption`, `clear_captions`, `set_caption_style`.
+
 ## Export (Phase 8)
 
 How to use it: [RENDERING.md](RENDERING.md). Internals:

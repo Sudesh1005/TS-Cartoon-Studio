@@ -3,6 +3,7 @@ import type { Project } from "@cartoon/schema";
 import type { StageApi } from "../../components/export/RenderStage";
 import { renderProjectAudio } from "./audio";
 import { compose } from "./compose";
+import { loadCaptionFont } from "../captions";
 import { frameInfo, type ExportPlan } from "./plan";
 
 export interface ExportProgress {
@@ -132,6 +133,7 @@ export async function exportVideo(opts: {
     }
   };
 
+  await loadCaptionFont(); // subtitles need the font before the first frame
   const out = document.createElement("canvas");
   out.width = width;
   out.height = height;
@@ -144,7 +146,7 @@ export async function exportVideo(opts: {
       const ps = plan.scenes[info.sceneIndex]!;
       const scene = project.scenes.find((s) => s.id === ps.sceneId)!;
       const picture = await stage.renderFrame(scene, info.t);
-      compose(out, picture, info.black);
+      compose(out, picture, info.black, { scene, t: info.t, style: project.settings.captions });
       const frame = new VideoFrame(out, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
       venc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
       frame.close();

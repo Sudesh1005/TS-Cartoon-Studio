@@ -210,6 +210,34 @@ function run(c: Command): string {
       });
       return "Cartoon outline updated.";
     }
+    case "add_caption": {
+      checkTime(c.start);
+      if (c.end <= c.start) throw new Error("A subtitle must end after it starts.");
+      const d = activeScene().duration;
+      proj().addCaptions([{ start: c.start, end: Math.min(c.end, d), text: c.text }]);
+      return `Subtitle added (${c.start}s to ${Math.min(c.end, d)}s).`;
+    }
+    case "clear_captions": {
+      const s = activeScene();
+      proj().removeCaptions(s.captions.map((x) => x.id));
+      return "Subtitles removed from this scene.";
+    }
+    case "set_caption_style": {
+      const cur = proj().project!.settings.captions;
+      proj().updateSettings({
+        captions: {
+          ...cur,
+          size: c.size ?? cur.size,
+          position: c.position ?? cur.position,
+          color: c.color ?? cur.color,
+          outlineColor: c.outline_color ?? cur.outlineColor,
+          outlineWidth: c.outline_width ?? cur.outlineWidth,
+          backgroundOpacity: c.background_opacity ?? cur.backgroundOpacity,
+          bold: c.bold ?? cur.bold,
+        },
+      });
+      return "Subtitle look updated.";
+    }
     case "set_camera": {
       const s = activeScene();
       P.updateScene(s.id, { camera: { position: c.position, target: c.target, fov: c.fov ?? s.camera?.fov ?? 50 } });

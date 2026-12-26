@@ -5,6 +5,7 @@ import { decodeFile, setBuffer } from "../../lib/audio/buffers";
 import { parseModelBuffer, type ModelInfo } from "../../lib/models";
 import { renderProjectAudio } from "../../lib/render/audio";
 import { compose } from "../../lib/render/compose";
+import { loadCaptionFont } from "../../lib/captions";
 import { frameInfo, makePlan, type ExportPlan } from "../../lib/render/plan";
 import { bufferToWav } from "../../lib/audio/wav";
 import { loadTexture } from "../../lib/textures";
@@ -94,13 +95,15 @@ export default function HeadlessRender() {
       ready,
       frame: async (i, mime = "image/jpeg", quality = 0.95) => {
         if (!state || !stage) throw new Error("not ready");
+        await loadCaptionFont();
         const { project, plan } = state;
         const info = frameInfo(plan, i, (id) => project.scenes.find((s) => s.id === id)!.transition);
         const ps = plan.scenes[info.sceneIndex]!;
-        const picture = await stage.renderFrame(project.scenes.find((s) => s.id === ps.sceneId)!, info.t);
+        const frameScene = project.scenes.find((s) => s.id === ps.sceneId)!;
+        const picture = await stage.renderFrame(frameScene, info.t);
         out.width = plan.width;
         out.height = plan.height;
-        compose(out, picture, info.black);
+        compose(out, picture, info.black, { scene: frameScene, t: info.t, style: project.settings.captions });
         return out.toDataURL(mime, quality).split(",")[1]!;
       },
       audio: async () => {

@@ -10,6 +10,7 @@ import OutlineLayer from "../viewport/OutlineLayer";
 import SceneObjects from "../viewport/SceneObjects";
 import AnimationDriver from "../viewport/AnimationDriver";
 import SceneEnvironment from "../viewport/SceneEnvironment";
+import CaptionPreview from "../captions/CaptionPreview";
 import { CaptureHook, DevHook, FocusController, SceneCameraController } from "../viewport/ViewportHelpers";
 
 const MODES: { id: TransformMode; label: string; key: string }[] = [
@@ -90,9 +91,11 @@ export default function Viewport() {
       {/* Output-frame guide: what will actually be rendered (16:9 or 9:16). */}
       <div className="pointer-events-none absolute inset-0 [container-type:size] grid place-items-center">
         <div
-          className="border-2 border-accent shadow-[0_0_0_9999px_rgba(0,0,0,0.22)]"
+          className="relative border-2 border-accent shadow-[0_0_0_9999px_rgba(0,0,0,0.22)]"
           style={{ aspectRatio: String(ratio), width: `min(100cqw, 100cqh * ${ratio})` }}
-        />
+        >
+          <CaptionPreview />
+        </div>
       </div>
 
       <div className="absolute top-2 left-3 flex gap-1 rounded-lg bg-panel border-2 border-border p-1 shadow-lg">

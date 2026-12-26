@@ -7,6 +7,7 @@ import {
   type AssetRef,
   type AudioClip,
   type AudioTrack,
+  type Caption,
   type ClipInstance,
   type Ease,
   type Project,
@@ -16,14 +17,14 @@ import {
 } from "@cartoon/schema";
 
 /** Undo history stores objects + animation (not names/settings), per scene. */
-type Editable = Pick<Scene, "objects" | "tracks" | "clips" | "audioTracks" | "audioClips">;
+type Editable = Pick<Scene, "objects" | "tracks" | "clips" | "audioTracks" | "audioClips" | "captions">;
 type Snapshot = Record<string, Editable>;
 
 const HISTORY_LIMIT = 100;
 const COALESCE_MS = 800;
 
 const snap = (p: Project): Snapshot =>
-  Object.fromEntries(p.scenes.map((s) => [s.id, { objects: s.objects, tracks: s.tracks, clips: s.clips, audioTracks: s.audioTracks, audioClips: s.audioClips }]));
+  Object.fromEntries(p.scenes.map((s) => [s.id, { objects: s.objects, tracks: s.tracks, clips: s.clips, audioTracks: s.audioTracks, audioClips: s.audioClips, captions: s.captions }]));
 
 const restore = (p: Project, s: Snapshot): Project => ({
   ...p,
@@ -31,7 +32,7 @@ const restore = (p: Project, s: Snapshot): Project => ({
 });
 
 const unchanged = (e: Editable | undefined, sc: Scene) =>
-  !!e && e.objects === sc.objects && e.tracks === sc.tracks && e.clips === sc.clips && e.audioTracks === sc.audioTracks && e.audioClips === sc.audioClips;
+  !!e && e.objects === sc.objects && e.tracks === sc.tracks && e.clips === sc.clips && e.audioTracks === sc.audioTracks && e.audioClips === sc.audioClips && e.captions === sc.captions;
 
 /** New track list with a key set at time t (creating the track if needed). */
 function setKeyIn(
@@ -120,6 +121,10 @@ interface ProjectState {
   /** Replace some clips with others in one undo step (split, merge). */
   replaceAudioClips: (removeIds: string[], add: AudioClip[]) => void;
   removeAudioClips: (ids: string[]) => void;
+  addCaptions: (c: Omit<Caption, "id">[]) => string[];
+  updateCaption: (id: string, patch: Partial<Omit<Caption, "id">>, o?: { key?: string; live?: boolean }) => void;
+  removeCaptions: (ids: string[]) => void;
+  setCaptions: (c: Omit<Caption, "id">[]) => void;
 
   /** Remove every object from the active scene (undoable). */
   clearObjects: () => void;
@@ -154,7 +159,7 @@ export const useProject = create<ProjectState>((set, get) => {
         ...project,
         scenes: project.scenes.map((sc) =>
           sc.id === activeSceneId
-            ? { ...sc, ...fn({ objects: sc.objects, tracks: sc.tracks, clips: sc.clips, audioTracks: sc.audioTracks, audioClips: sc.audioClips }) }
+            ? { ...sc, ...fn({ objects: sc.objects, tracks: sc.tracks, clips: sc.clips, audioTracks: sc.audioTracks, audioClips: sc.audioClips, captions: sc.captions }) }
             : sc,
         ),
       });
@@ -312,6 +317,14 @@ export const useProject = create<ProjectState>((set, get) => {
     replaceAudioClips: (removeIds, add) =>
       mutateScene((e) => ({ audioClips: [...e.audioClips.filter((c) => !removeIds.includes(c.id)), ...add] })),
     removeAudioClips: (ids) => mutateScene((e) => ({ audioClips: e.audioClips.filter((c) => !ids.includes(c.id)) })),
+    addCaptions: (list) => {
+      const made = list.map((c) => ({ ...c, id: crypto.randomUUID() }));
+      mutateScene((e) => ({ captions: [...e.captions, ...made].sort((a, b) => a.start - b.start) }));
+      return made.map((c) => c.id);
+    },
+    updateCaption: (id, patch, o = {}) => mutateScene((e) => ({ captions: e.captions.map((c) => (c.id === id ? { ...c, ...patch } : c)) }), o.key, o.live),
+    removeCaptions: (ids) => mutateScene((e) => ({ captions: e.captions.filter((c) => !ids.includes(c.id)) })),
+    setCaptions: (list) => mutateScene(() => ({ captions: list.map((c) => ({ ...c, id: crypto.randomUUID() })).sort((a, b) => a.start - b.start) })),
 
     addObjects: (objs) => mutate((cur) => [...cur, ...objs]),
 
@@ -334,6 +347,7 @@ export const useProject = create<ProjectState>((set, get) => {
             return {
               audioTracks: src.audioTracks.map((t) => ({ ...t, id: tMap.get(t.id)! })),
               audioClips: src.audioClips.map((c) => ({ ...c, id: crypto.randomUUID(), track: tMap.get(c.track) ?? c.track })),
+              captions: src.captions.map((c) => ({ ...c, id: crypto.randomUUID() })),
             };
           })(),
         });
@@ -446,7 +460,7 @@ export const useProject = create<ProjectState>((set, get) => {
         if (after.project && before.project && after.project !== before.project) {
           // Scenes created inside the batch are not in the old snapshot: undo empties them instead of removing them.
           const made = after.project.scenes.filter((sc) => !before.project!.scenes.some((b) => b.id === sc.id));
-          const empty: Editable = { objects: [], tracks: [], clips: [], audioTracks: [], audioClips: [] };
+          const empty: Editable = { objects: [], tracks: [], clips: [], audioTracks: [], audioClips: [], captions: [] };
           const base = { ...snap(before.project), ...Object.fromEntries(made.map((sc) => [sc.id, empty])) };
           set({ past: [...before.past, base].slice(-HISTORY_LIMIT), future: [], lastKey: null });
         }

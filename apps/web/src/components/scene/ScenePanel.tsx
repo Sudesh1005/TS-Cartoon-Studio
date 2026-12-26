@@ -7,10 +7,10 @@ import { PRESETS, presetById, type PresetId } from "../../lib/presets";
 import { importTextureIntoProject } from "../../lib/projectIO";
 import { saveSceneToLibrary } from "../../lib/sceneLibrary";
 
-const field = "bg-bg border border-border rounded px-2 py-1 text-text focus:outline-none focus:border-accent";
-const btn = "px-2 py-1 rounded bg-panel-2 border border-border hover:border-accent hover:bg-accent/25 text-xs disabled:opacity-40";
+export const field = "bg-bg border border-border rounded px-2 py-1 text-text focus:outline-none focus:border-accent";
+export const btn = "px-2 py-1 rounded bg-panel-2 border border-border hover:border-accent hover:bg-accent/25 text-xs disabled:opacity-40";
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+export function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-b border-border px-3 py-2">
       <h3 className="py-1 border-l-[3px] border-accent pl-2 text-[13px] font-semibold uppercase tracking-wider text-white">{title}</h3>
@@ -19,7 +19,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex items-center gap-2">
       <span className="w-24 shrink-0 text-muted">{label}</span>
@@ -28,7 +28,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function Slider({ label, value, min, max, step, unit = "", onChange }: { label: string; value: number; min: number; max: number; step: number; unit?: string; onChange: (v: number) => void }) {
+export function Slider({ label, value, min, max, step, unit = "", onChange }: { label: string; value: number; min: number; max: number; step: number; unit?: string; onChange: (v: number) => void }) {
   return (
     <Row label={label}>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="flex-1 min-w-0 accent-accent" />
@@ -37,7 +37,7 @@ function Slider({ label, value, min, max, step, unit = "", onChange }: { label: 
   );
 }
 
-function Color({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+export function Color({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <Row label={label}>
       <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-7 w-14 bg-bg border border-border rounded" />

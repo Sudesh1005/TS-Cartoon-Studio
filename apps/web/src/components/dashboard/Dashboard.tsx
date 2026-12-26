@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { frameSize, type AspectRatio, type Resolution } from "@cartoon/schema";
+import { CaptionStyleSchema, frameSize, type AspectRatio, type Resolution } from "@cartoon/schema";
 import { useWorkspace } from "../../store/workspace";
 import { fsSupported } from "../../lib/fs/workspace";
 import {
@@ -35,7 +35,7 @@ export default function Dashboard() {
     if (!name.trim()) return setFormError("Project name is required.");
     if (name.length > 120) return setFormError("Project name is too long (max 120).");
     setFormError("");
-    void createNewProject(name, { fps, aspect, resolution });
+    void createNewProject(name, { fps, aspect, resolution, captions: CaptionStyleSchema.parse({}) });
   };
 
   return (

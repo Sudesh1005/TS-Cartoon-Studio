@@ -1,6 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+// Tamil-capable font for subtitles (SIL Open Font License), bundled so exports look the same everywhere.
+import "@fontsource/noto-sans-tamil/400.css";
+import "@fontsource/noto-sans-tamil/700.css";
 import App from "./App";
 import HeadlessRender from "./components/export/HeadlessRender";
 import { devSetWorkspace, initWorkspace, startAutosave } from "./lib/projectIO";

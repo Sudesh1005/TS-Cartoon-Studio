@@ -90,6 +90,23 @@ export const CommandSchema = z.discriminatedUnion('type', [
     outline_thickness: num.min(0.2).max(4).optional(),
   }),
   z.object({
+    type: z.literal('add_caption'),
+    text: z.string().min(1).max(400),
+    start: num.min(0),
+    end: num.min(0),
+  }),
+  z.object({ type: z.literal('clear_captions') }),
+  z.object({
+    type: z.literal('set_caption_style'),
+    size: num.min(2).max(12).optional(),
+    position: num.min(10).max(95).optional(),
+    color: color.optional(),
+    outline_color: color.optional(),
+    outline_width: num.min(0).max(0.4).optional(),
+    background_opacity: num.min(0).max(1).optional(),
+    bold: z.boolean().optional(),
+  }),
+  z.object({
     type: z.literal('set_camera'),
     position: V3,
     target: V3,
@@ -166,6 +183,9 @@ apply_preset    {type, preset: village|forest|school|house|city|garden|street, w
 set_environment {type, sky_top?, sky_bottom?, background_color?, ground_color?, ground_visible?, fog?{enabled?,color?,near?,far?}}
 set_lighting    {type, ambient? 0-3, sun_intensity? 0-5, sun_color?, sun_azimuth_deg?, sun_elevation_deg? 5-90, shadows?}
 set_look        {type, outline? (ink line around objects, on by default), outline_color?, outline_thickness? 0.2-4 (1 = about 2 cm)}
+add_caption     {type, text, start, end}   (subtitle burned into the video for the active scene; Tamil is fine; seconds)
+clear_captions  {type}   (removes every subtitle of the active scene)
+set_caption_style {type, size? 2-12 (% of frame height), position? 10-95 (% from top, 76 = lower middle), color?, outline_color?, outline_width? 0-0.4, background_opacity? 0-1, bold?}   (applies to the whole project)
 set_camera      {type, position[x,y,z], target[x,y,z], fov? 15-100}   (the scene's saved camera, used for rendering)
 add_scene       {type, name?, duration? seconds}   (the new scene becomes active)
 select_scene    {type, scene (name or id)}

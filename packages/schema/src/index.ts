@@ -10,10 +10,34 @@ export const SCHEMA_VERSION = 1;
 export const AspectRatioSchema = z.enum(["16:9", "9:16"]);
 export const ResolutionSchema = z.enum(["720p", "1080p"]);
 
+/** One subtitle line. Times are seconds from the start of its scene. */
+export const CaptionSchema = z.object({
+  id: z.string().min(1),
+  start: z.number().min(0),
+  end: z.number().positive(),
+  text: z.string().min(1).max(400),
+});
+
+/** How subtitles look in every scene of the video. */
+export const CaptionStyleSchema = z.object({
+  /** Letter height as a percentage of the frame height. */
+  size: z.number().min(2).max(12).default(4.6),
+  color: z.string().default("#ffffff"),
+  outlineColor: z.string().default("#000000"),
+  /** Outline width as a fraction of the letter height. */
+  outlineWidth: z.number().min(0).max(0.4).default(0.16),
+  /** Dark box behind the text, 0 = none. */
+  backgroundOpacity: z.number().min(0).max(1).default(0),
+  /** Vertical position of the middle of the text, percent of the frame height from the top. */
+  position: z.number().min(10).max(95).default(76),
+  bold: z.boolean().default(true),
+});
+
 export const ProjectSettingsSchema = z.object({
   fps: z.union([z.literal(24), z.literal(30), z.literal(60)]).default(30),
   aspect: AspectRatioSchema.default("16:9"),
   resolution: ResolutionSchema.default("720p"),
+  captions: CaptionStyleSchema.prefault({}),
 });
 
 export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
@@ -232,6 +256,7 @@ export const SceneSchema = z.object({
   clips: z.array(ClipInstanceSchema).default([]),
   audioTracks: z.array(AudioTrackSchema).default([]),
   audioClips: z.array(AudioClipSchema).default([]),
+  captions: z.array(CaptionSchema).default([]),
   transition: SceneTransitionSchema.prefault({}),
 });
 
@@ -266,6 +291,8 @@ export type PropKind = z.infer<typeof PropKindSchema>;
 export type Environment = z.infer<typeof EnvironmentSchema>;
 export type Lighting = z.infer<typeof LightingSchema>;
 export type Look = z.infer<typeof LookSchema>;
+export type Caption = z.infer<typeof CaptionSchema>;
+export type CaptionStyle = z.infer<typeof CaptionStyleSchema>;
 export type SceneCamera = z.infer<typeof SceneCameraSchema>;
 export type PrimitiveKind = z.infer<typeof PrimitiveKindSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
@@ -283,7 +310,7 @@ export function createEmptyProject(name: string): Project {
     name,
     createdAt: now,
     updatedAt: now,
-    settings: { fps: 30, aspect: "16:9", resolution: "720p" },
+    settings: { fps: 30, aspect: "16:9", resolution: "720p", captions: CaptionStyleSchema.parse({}) },
     assets: [],
     scenes: [createScene("Scene 1")],
   };

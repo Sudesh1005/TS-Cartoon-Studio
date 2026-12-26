@@ -14,6 +14,7 @@ import Inspector from "./Inspector";
 import CharacterPanel from "../character/CharacterPanel";
 import VoicePanel from "../audio/VoicePanel";
 import ExportPanel from "../export/ExportPanel";
+import CaptionsPanel from "../captions/CaptionsPanel";
 import StageHost from "../export/StageHost";
 import LipSyncPanel, { VISEME_HOTKEYS } from "../lipsync/LipSyncPanel";
 import { addVisemeKey } from "../../lib/lipsync/edit";
@@ -151,7 +152,7 @@ export default function StudioLayout() {
             <>
               <ResizeHandle axis="x" size={ui.rightWidth} onResize={ui.setRightWidth} direction={-1} />
               <div style={{ width: ui.rightWidth }} className="shrink-0 min-h-0">
-                {ui.workspace === "character" ? <CharacterPanel /> : ui.workspace === "voice" ? <VoicePanel /> : ui.workspace === "lipsync" ? <LipSyncPanel /> : ui.workspace === "export" ? <ExportPanel /> : ui.workspace === "ai" ? <AiPanel /> : <Inspector />}
+                {ui.workspace === "character" ? <CharacterPanel /> : ui.workspace === "voice" ? <VoicePanel /> : ui.workspace === "lipsync" ? <LipSyncPanel /> : ui.workspace === "captions" ? <CaptionsPanel /> : ui.workspace === "export" ? <ExportPanel /> : ui.workspace === "ai" ? <AiPanel /> : <Inspector />}
               </div>
             </>
           )}

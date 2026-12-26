@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  Check, ChevronDown, Clapperboard, Download, Ellipsis, Film, Mic, PanelBottom, PanelLeft, PanelRight, Redo2, Smile, Sparkles, Undo2, User,
+  Captions, Check, ChevronDown, Clapperboard, Download, Ellipsis, Film, Mic, PanelBottom, PanelLeft, PanelRight, Redo2, Smile, Sparkles, Undo2, User,
   type LucideIcon,
 } from "lucide-react";
 import { useProject } from "../../store/project";
@@ -10,7 +10,7 @@ import { useWorkspace } from "../../store/workspace";
 import { closeCurrentProject, exportZip } from "../../lib/projectIO";
 import SaveControls, { useSaveAsDialog } from "./SaveControls";
 
-const ICONS: Record<string, LucideIcon> = { scene: Clapperboard, character: User, animation: Film, voice: Mic, lipsync: Smile, export: Download, ai: Sparkles };
+const ICONS: Record<string, LucideIcon> = { scene: Clapperboard, character: User, animation: Film, voice: Mic, lipsync: Smile, captions: Captions, export: Download, ai: Sparkles };
 
 /**
  * How much the toolbar is squeezed. The toolbar renders everything, measures, and goes one level up until it fits:

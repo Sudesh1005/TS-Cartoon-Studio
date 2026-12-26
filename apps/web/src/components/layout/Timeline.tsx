@@ -10,6 +10,7 @@ import { keyTransform, keyEps } from "../../lib/animation/edit";
 import { evaluateScene } from "../../lib/animation/evaluate";
 import { useClipDuration } from "../../lib/animation/hooks";
 import { AudioArea, AudioGutter } from "../audio/AudioLanes";
+import { CaptionArea, CaptionGutter } from "../captions/CaptionLane";
 import { VISEMES } from "../../lib/lipsync/visemes";
 
 const GUTTER = 170; // width of the track-name column
@@ -263,7 +264,7 @@ export default function Timeline() {
         <div className="flex min-h-full">
           <div style={{ width: GUTTER }} className="shrink-0 border-r border-border bg-panel sticky left-0 z-10">
             <div className="h-6 border-b border-border" />
-            {groups.length === 0 && !scene?.audioTracks.length && (
+            {groups.length === 0 && !scene?.audioTracks.length && !scene?.captions.length && (
               <p className="p-3 text-muted leading-relaxed">
                 Select an object, move the playhead, then press the ◆ Key button (or turn on Auto) and move it. Keyframes appear here.
               </p>
@@ -283,6 +284,7 @@ export default function Timeline() {
               </div>
             ))}
             <AudioGutter tracks={scene?.audioTracks ?? []} />
+            <CaptionGutter captions={scene?.captions ?? []} />
           </div>
 
           <div
@@ -374,6 +376,7 @@ export default function Timeline() {
               ))}
 
               {scene && <AudioArea tracks={scene.audioTracks} clips={scene.audioClips} pps={pps} frame={frame} duration={duration} />}
+              {scene && <CaptionArea captions={scene.captions} pps={pps} frame={frame} duration={duration} />}
 
               <div className="absolute top-0 bottom-0 w-px bg-accent pointer-events-none z-[6]" style={{ left: time * pps }}>
                 <div className="absolute -left-1.5 top-0 w-3 h-3 bg-accent rounded-b-sm" />

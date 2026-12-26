@@ -6,6 +6,7 @@ export type Workspace =
   | "animation"
   | "voice"
   | "lipsync"
+  | "captions"
   | "export"
   | "ai";
 
@@ -21,6 +22,7 @@ export const WORKSPACES: {
   { id: "animation", label: "Animation", phase: 5, ready: true },
   { id: "voice", label: "Voice", phase: 6, ready: true },
   { id: "lipsync", label: "Lip Sync", phase: 7, ready: true },
+  { id: "captions", label: "Subtitles", phase: 12, ready: true },
   { id: "export", label: "Export", phase: 8, ready: true },
   { id: "ai", label: "AI", phase: 10, ready: true },
 ];
@@ -53,7 +55,7 @@ export const useUi = create<UiState>((set) => ({
   timelineHeight: 220,
   setWorkspace: (workspace) =>
     // Animating needs room for tracks.
-    set((s) => ({ workspace, timelineHeight: (workspace === "animation" || workspace === "voice" || workspace === "lipsync") ? Math.max(s.timelineHeight, 300) : s.timelineHeight })),
+    set((s) => ({ workspace, timelineHeight: (workspace === "animation" || workspace === "voice" || workspace === "lipsync" || workspace === "captions") ? Math.max(s.timelineHeight, 300) : s.timelineHeight })),
   toggle: (panel) =>
     set((s) =>
       panel === "left"

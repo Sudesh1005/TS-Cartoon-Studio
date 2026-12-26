@@ -10,8 +10,9 @@ Use Chrome. Everything stays on your PC.
 6. **Animate:** Animation tab. Move the playhead, move the object, press **K** (or turn on the ● Auto button). Add *Walking* clips from the model's own animations.
 7. **Voice:** Voice tab, find your mic, record. Trim, split, fade. Add music and effects on other tracks.
 8. **Lip sync:** Lip Sync tab, tap A / E / I / O / U / M while the audio plays, or *Generate from voice track* and fix the shapes.
-9. **Export:** Export tab, *Draft* first, then *Final*. The MP4 lands in `Exports/`.
-10. **Save:** automatic (2.5 s after a change). Ctrl+S saves now. *Export ZIP* makes a backup.
+9. **Subtitles:** Subtitles tab. Paste the Tamil script (one line per subtitle) and press *Spread over scene* (or *over voice-over*), then drag the amber bars on the timeline to match the voice. Or import an .srt file. White text with a black outline, lower-middle, is the default; size, position and colors are in the same tab. They are burned into the exported video.
+10. **Export:** Export tab, *Draft* first, then *Final*. The MP4 lands in `Exports/`.
+11. **Save:** automatic (2.5 s after a change). Ctrl+S saves now. *Export ZIP* makes a backup.
 
 Shortcuts: Space play, Ctrl+Z / Ctrl+Y undo / redo, Ctrl+D duplicate, F frame selection, Delete remove.
 
