@@ -1,0 +1,24 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# Local studio data (kept on user's PC, never in repo)
+CartoonStudio/
+# Render outputs
+tools/render-spike/out/
+*.mp4
+*.webm
+
+# Downloaded sample models (see samples/README.md)
+samples/*.glb
+
+# Rendered videos inside repo projects
+projects/*/Exports/
+out/
+
+# e2e scratch output
+tests/e2e/.work/

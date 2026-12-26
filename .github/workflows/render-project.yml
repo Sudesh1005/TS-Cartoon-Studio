@@ -1,0 +1,63 @@
+name: Render project (CPU / SwiftShader)
+
+# Manual trigger only: Actions tab -> "Render project" -> Run workflow.
+# GitHub runners have no GPU, so this is slow but needs nothing from your PC.
+# The repository is public: the project, its assets and the video are public.
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder inside this repository, e.g. projects/MyStory"
+        required: true
+      quality:
+        description: "draft = 720p 24fps (fast test), final = the project's own settings"
+        type: choice
+        options: [draft, final]
+        default: draft
+      scenes:
+        description: "Optional: only these scene ids, comma separated (empty = whole video)"
+        required: false
+        default: ""
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # ffmpeg-static downloads its binary in an install script.
+      - run: npm ci
+
+      - name: Build the web app (the renderer runs it in headless Chrome)
+        run: npm run build -w apps/web
+
+      - name: Render
+        env:
+          # Inputs go through the environment, never straight into the shell command.
+          PROJECT: ${{ inputs.project }}
+          QUALITY: ${{ inputs.quality }}
+          SCENES: ${{ inputs.scenes }}
+          CHROME_PATH: /usr/bin/google-chrome
+          FORCE_CPU: "1"
+        run: |
+          case "$PROJECT" in
+            projects/*) ;;
+            *) echo "The project must be inside projects/ (got: $PROJECT)"; exit 1 ;;
+          esac
+          case "$PROJECT" in *..*) echo "Invalid path"; exit 1 ;; esac
+          ARGS=(--out out/video.mp4 --software)
+          if [ "$QUALITY" = "draft" ]; then ARGS+=(--draft); fi
+          if [ -n "$SCENES" ]; then ARGS+=(--scenes "$SCENES"); fi
+          node tools/render-cli/render.mjs "$PROJECT" "${ARGS[@]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: out/video.mp4
+          if-no-files-found: error

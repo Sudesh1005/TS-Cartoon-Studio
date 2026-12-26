@@ -1,0 +1,30 @@
+import { createEmptyProject, createScene } from "../../packages/schema/src/index.ts";
+import { makePlan, frameInfo, trimAudioToDuration } from "../../apps/web/src/lib/render/plan.ts";
+let fail = 0;
+const ok = (n: string, c: boolean) => { if (!c) { fail++; console.log("FAIL", n); } else console.log("ok  ", n); };
+const p = createEmptyProject("t");
+p.settings.fps = 30; p.settings.resolution = "720p"; p.settings.aspect = "16:9";
+const a = p.scenes[0]!; a.duration = 2; a.transition = { type: "fade", duration: 1 };
+const b = createScene("B"); b.duration = 1; p.scenes.push(b);
+const tr = (id: string) => p.scenes.find((s) => s.id === id)!.transition;
+const plan = makePlan(p);
+ok("size 1280x720", plan.width === 1280 && plan.height === 720);
+ok("frames 60+30", plan.scenes[0]!.frames === 60 && plan.scenes[1]!.frames === 30 && plan.totalFrames === 90);
+ok("start of B is 2s", plan.scenes[1]!.start === 2 && plan.scenes[1]!.startFrame === 60);
+ok("frame 0 normal", frameInfo(plan, 0, tr).black === 0 && frameInfo(plan, 0, tr).sceneIndex === 0);
+ok("mid scene A normal", frameInfo(plan, 30, tr).black === 0);
+const end = frameInfo(plan, 59, tr);
+ok("end of A almost black", end.black > 0.9 && end.sceneIndex === 0);
+const st = frameInfo(plan, 60, tr);
+ok("start of B fully black, scene B t=0", st.black === 1 && st.sceneIndex === 1 && st.t === 0);
+ok("B fades in", frameInfo(plan, 60 + 8, tr).black < 0.5 && frameInfo(plan, 60 + 20, tr).black === 0);
+const sub = makePlan(p, [b.id]);
+ok("subset plan", sub.scenes.length === 1 && sub.totalFrames === 30 && sub.scenes[0]!.start === 0);
+const t = trimAudioToDuration({ audioTracks: [], duration: 2, audioClips: [
+  { id: "1", track: "x", asset: "a", start: 1, offset: 0, length: 5, volume: 1, fadeIn: 0, fadeOut: 1 },
+  { id: "2", track: "x", asset: "a", start: 3, offset: 0, length: 1, volume: 1, fadeIn: 0, fadeOut: 0 } ] }, 2);
+ok("audio trimmed to scene end", t.audioClips.length === 1 && t.audioClips[0]!.length === 1);
+const v = createEmptyProject("v"); v.settings.aspect = "9:16"; v.settings.resolution = "1080p";
+const pv = makePlan(v);
+ok("shorts 1080x1920", pv.width === 1080 && pv.height === 1920);
+console.log(fail ? fail + " FAILED" : "ALL PASS");

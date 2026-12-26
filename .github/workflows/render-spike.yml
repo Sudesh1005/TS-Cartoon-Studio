@@ -1,0 +1,41 @@
+name: Render spike (CPU / SwiftShader)
+
+# Manual trigger only: Actions tab -> "Render spike" -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Video length in seconds"
+        default: "3"
+      fps:
+        description: "Frames per second"
+        default: "30"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # ffmpeg-static downloads its binary in an install script.
+      - run: npm ci
+
+      - name: Render (software WebGL, no GPU on runners)
+        env:
+          FORCE_CPU: "1"
+          CHROME_PATH: /usr/bin/google-chrome
+          VIDEO_SECONDS: ${{ inputs.seconds }}
+          FPS: ${{ inputs.fps }}
+        run: npm run spike
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spike-video
+          path: tools/render-spike/out/spike.mp4
+          if-no-files-found: error

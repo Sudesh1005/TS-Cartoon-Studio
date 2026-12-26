@@ -1,0 +1,15 @@
+{
+  "name": "@cartoon/render-cli",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "cartoon-render": "render.mjs" },
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "ffmpeg-static": "^5.3.0",
+    "puppeteer-core": "^26.3.0"
+  }
+}

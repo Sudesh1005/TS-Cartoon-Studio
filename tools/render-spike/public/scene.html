@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; background: #000; overflow: hidden; }
+      canvas { display: block; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three/build/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      import * as THREE from "three";
+
+      // Size comes from the URL so the same page serves 720p / 1080p / 9:16.
+      const q = new URLSearchParams(location.search);
+      const W = Number(q.get("w") || 1280);
+      const H = Number(q.get("h") || 720);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        preserveDrawingBuffer: true,
+      });
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H);
+      renderer.shadowMap.enabled = true;
+      document.body.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x9ad1ff);
+
+      const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 100);
+      camera.position.set(4, 3, 6);
+      camera.lookAt(0, 0.8, 0);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x88aa66, 1.1));
+      const sun = new THREE.DirectionalLight(0xffffff, 2);
+      sun.position.set(5, 8, 4);
+      sun.castShadow = true;
+      scene.add(sun);
+
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(8, 48),
+        new THREE.MeshToonMaterial({ color: 0x6fbf5a }),
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Placeholder "character": toon-shaded body + head.
+      const body = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.5, 1, 6, 16),
+        new THREE.MeshToonMaterial({ color: 0xff7a59 }),
+      );
+      body.position.y = 1;
+      body.castShadow = true;
+      scene.add(body);
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 24, 16),
+        new THREE.MeshToonMaterial({ color: 0xffd6a5 }),
+      );
+      head.position.y = 2.25;
+      head.castShadow = true;
+      scene.add(head);
+
+      /**
+       * Deterministic: the picture depends ONLY on t (seconds). No wall-clock,
+       * no requestAnimationFrame. This is what lets the same engine run in a
+       * browser tab, headless Chrome on your PC, or GitHub Actions.
+       */
+      window.renderFrame = (t) => {
+        body.position.x = Math.sin(t * 1.5) * 2;
+        head.position.x = body.position.x;
+        body.rotation.z = Math.sin(t * 3) * 0.12;
+        head.position.y = 2.25 + Math.abs(Math.sin(t * 3)) * 0.15;
+        renderer.render(scene, camera);
+      };
+
+      const gl = renderer.getContext();
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      window.__gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "unknown";
+      window.__ready = true;
+    </script>
+  </body>
+</html>

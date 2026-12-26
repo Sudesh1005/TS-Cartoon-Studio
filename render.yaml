@@ -1,0 +1,49 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repository.
+# Free plan for both. The static site IS the whole studio. The API is optional (health check + future AI proxy).
+services:
+  # ---- Frontend: the studio (static files, runs in the user's browser) ----
+  - type: web
+    name: cartoon-studio
+    runtime: static
+    buildCommand: npm ci --workspace=apps/web --workspace=packages/schema --include-workspace-root && npm run build -w apps/web
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: microphone=(self), camera=(), geolocation=()
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+
+  # ---- Backend: small Express API. No files are stored here (Render's disk is temporary). ----
+  - type: web
+    name: cartoon-studio-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --workspace=apps/server --include-workspace-root && npm run build -w apps/server
+    startCommand: npm run start -w apps/server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Your static site address, e.g. https://cartoon-studio.onrender.com (comma separated for several)
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: AI_PROVIDER
+        value: none
+      # Only if you switch AI on later. Enter it in the Render dashboard, never in this file.
+      - key: ANTHROPIC_API_KEY
+        sync: false
