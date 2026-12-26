@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-village",
+  "name": "Sample Village",
+  "createdAt": "2026-12-26T11:12:20.762Z",
+  "updatedAt": "2026-12-26T11:12:20.762Z",
+  "settings": {
+    "fps": 24,
+    "aspect": "16:9",
+    "resolution": "720p"
+  },
+  "assets": [
+    {
+      "id": "robot",
+      "kind": "model",
+      "path": "Characters/robot.glb",
+      "license": "CC0",
+      "source": "three.js examples (RobotExpressive)"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "Street walk",
+      "duration": 8,
+      "objects": [
+        {
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "visible": true,
+          "color": "#3a3d45",
+          "id": "road",
+          "name": "Road",
+          "kind": "prop",
+          "prop": "road",
+          "position": [
+            0,
+            0.01,
+            3
+          ]
+        },
+        {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "visible": true,
+          "color": "#f3d9a6",
+          "id": "h1",
+          "name": "House A",
+          "kind": "prop",
+          "prop": "house",
+          "position": [
+            -4.5,
+            0,
+            -2
+          ]
+        },
+        {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "visible": true,
+          "color": "#8fb8e8",
+          "id": "h2",
+          "name": "House B",
+          "kind": "prop",
+          "prop": "house",
+          "position": [
+            4.5,
+            0,
+            -2
+          ]
+        },
+        {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "visible": true,
+          "color": "#3f9b3a",
+          "id": "t1",
+          "name": "Tree",
+          "kind": "prop",
+          "prop": "tree",
+          "position": [
+            0,
+            0,
+            -3
+          ]
+        },
+        {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "visible": true,
+          "color": "#cfd3dc",
+          "id": "l1",
+          "name": "Lamp",
+          "kind": "prop",
+          "prop": "lamp",
+          "position": [
+            2.2,
+            0,
+            0.5
+          ]
+        },
+        {
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ],
+          "scale": [
+            0.403,
+            0.403,
+            0.403
+          ],
+          "visible": true,
+          "color": "#cfd3dc",
+          "id": "robot",
+          "name": "Robot",
+          "kind": "model",
+          "assetId": "robot",
+          "position": [
+            -6,
+            0,
+            1
+          ],
+          "character": {
+            "materials": {
+              "Grey": {
+                "toon": true
+              },
+              "Main": {
+                "toon": true
+              },
+              "Black": {
+                "toon": true
+              }
+            }
+          }
+        }
+      ],
+      "environment": {
+        "background": {
+          "type": "sky"
+        },
+        "fog": {
+          "enabled": false
+        },
+        "ground": {
+          "visible": true,
+          "color": "#6fbf5a",
+          "size": 60
+        }
+      },
+      "lighting": {
+        "ambient": 0.9,
+        "sunIntensity": 1.6,
+        "sunAzimuth": 45,
+        "sunElevation": 55,
+        "shadows": true
+      },
+      "camera": {
+        "position": [
+          0,
+          2.6,
+          10
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 50
+      },
+      "tracks": [
+        {
+          "id": "tr1",
+          "object": "robot",
+          "channel": "position",
+          "keys": [
+            {
+              "t": 0,
+              "v": [
+                -6,
+                0,
+                1
+              ],
+              "ease": "linear"
+            },
+            {
+              "t": 8,
+              "v": [
+                6,
+                0,
+                1
+              ],
+              "ease": "linear"
+            }
+          ]
+        },
+        {
+          "id": "tr2",
+          "object": "camera",
+          "channel": "cam.position",
+          "keys": [
+            {
+              "t": 0,
+              "v": [
+                -2,
+                2.6,
+                10
+              ],
+              "ease": "ease"
+            },
+            {
+              "t": 8,
+              "v": [
+                2,
+                2.2,
+                8
+              ],
+              "ease": "ease"
+            }
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "c1",
+          "object": "robot",
+          "clip": "Walking",
+          "start": 0,
+          "length": 8,
+          "loop": true,
+          "speed": 1
+        }
+      ],
+      "transition": {
+        "type": "fade",
+        "duration": 1
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Hello close-up",
+      "duration": 4,
+      "objects": [
+        {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "visible": true,
+          "color": "#f3d9a6",
+          "id": "h1",
+          "name": "House A",
+          "kind": "prop",
+          "prop": "house",
+          "position": [
+            -4,
+            0,
+            -3
+          ]
+        },
+        {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "visible": true,
+          "color": "#3f9b3a",
+          "id": "t1",
+          "name": "Tree",
+          "kind": "prop",
+          "prop": "tree",
+          "position": [
+            3.5,
+            0,
+            -2
+          ]
+        },
+        {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.403,
+            0.403,
+            0.403
+          ],
+          "visible": true,
+          "color": "#cfd3dc",
+          "id": "robot",
+          "name": "Robot",
+          "kind": "model",
+          "assetId": "robot",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "character": {
+            "morphs": {
+              "Surprised": 0
+            },
+            "materials": {
+              "Grey": {
+                "toon": true
+              },
+              "Main": {
+                "toon": true
+              },
+              "Black": {
+                "toon": true
+              }
+            }
+          }
+        }
+      ],
+      "environment": {
+        "background": {
+          "type": "sky",
+          "skyTop": "#f2994a",
+          "skyBottom": "#ffe3b3"
+        },
+        "ground": {
+          "visible": true,
+          "color": "#6fbf5a",
+          "size": 60
+        }
+      },
+      "lighting": {
+        "ambient": 0.8,
+        "sunIntensity": 1.4,
+        "sunAzimuth": 250,
+        "sunElevation": 20,
+        "shadows": true
+      },
+      "camera": {
+        "position": [
+          0,
+          1.7,
+          4.2
+        ],
+        "target": [
+          0,
+          1.1,
+          0
+        ],
+        "fov": 45
+      },
+      "tracks": [
+        {
+          "id": "tr3",
+          "object": "robot",
+          "channel": "morph:Surprised",
+          "keys": [
+            {
+              "t": 0,
+              "v": [
+                0
+              ],
+              "ease": "ease"
+            },
+            {
+              "t": 1.2,
+              "v": [
+                1
+              ],
+              "ease": "ease"
+            },
+            {
+              "t": 3,
+              "v": [
+                1
+              ],
+              "ease": "ease"
+            },
+            {
+              "t": 4,
+              "v": [
+                0
+              ],
+              "ease": "ease"
+            }
+          ]
+        },
+        {
+          "id": "tr4",
+          "object": "camera",
+          "channel": "cam.position",
+          "keys": [
+            {
+              "t": 0,
+              "v": [
+                0,
+                1.7,
+                5.5
+              ],
+              "ease": "ease"
+            },
+            {
+              "t": 4,
+              "v": [
+                0,
+                1.5,
+                3.4
+              ],
+              "ease": "ease"
+            }
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "c2",
+          "object": "robot",
+          "clip": "Wave",
+          "start": 0.3,
+          "length": 3.5,
+          "loop": true,
+          "speed": 1
+        }
+      ]
+    }
+  ]
+}
